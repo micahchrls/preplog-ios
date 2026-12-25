@@ -35,7 +35,7 @@ My routine:
 
 - [ ] **3. Do the gym test yourself**, following [gym-test.md](gym-test.md). Update the iPhone to iOS 27.3 or later first.
 
-## Session 3: results, spec and planning PR
+## Session 3: results, design, spec and planning PR
 
 - [ ] **4. Results**
 
@@ -52,10 +52,35 @@ What annoyed me:
 <paste>
 ```
 
+- [ ] **4b. Design.** After you've approved the results, because they decide whether voice or the card comes first. It writes files, so leave plan mode.
+
+```text
+Design version 1 of PrepLog before we write the spec. Read these first:
+- intent/workout-logging/intent.md, decisions.md and the Results section of gym-test.md
+- GLOSSARY.md, for the words on screen
+- .claude/rules/ios-design.md, and the Apple page it links for each part you design
+
+1. List the screens and how I move between them. Wait for my OK.
+2. Build one clickable mockup, intent/workout-logging/mockup.html: a single file at iPhone size that loads nothing from the internet and uses made-up workouts. Cover:
+   - the card on the Lock Screen, plus compact, minimal and expanded, including "Add weight" and the finished summary
+   - pasting a routine and checking the result
+   - today's workout, and moving or merging a day
+   - adding or correcting a log by hand
+   - history, an exercise against last time, and the workout grid
+   - settings: nudge time, main unit, CSV export
+   - the first launch and the empty screens
+   For the card and the workout grid, show me two options each. Use standard iOS layouts for everything else.
+3. Write out what Siri says in each case: saved, no weight, new exercise, not understood, undo, rest day, nothing logged. Also write the nudge.
+4. Open the mockup so I can click through it, and change it until I approve.
+5. Then write intent/workout-logging/design.md: each screen with its purpose, content and actions, the options I chose and why, and the Siri and nudge wording. Cite the decision numbers.
+
+The mockup settles layout and wording. Exact spacing and colors come later from SwiftUI. If a screen needs something decisions.md doesn't settle, ask me. Don't add features, write Swift or commit.
+```
+
 - [ ] **5. Spec**
 
 ```text
-/studio:to-spec workout-logging. Include the gym test results. Read .claude/rules/ios-design.md and turn the design choices into testable requirements. Don't push yet: I'll run /studio:architecture first.
+/studio:to-spec workout-logging. Include the gym test results. Read design.md, mockup.html and .claude/rules/ios-design.md, and turn the design choices into testable requirements. Don't push yet: I'll run /studio:architecture first.
 ```
 
 - [ ] **6. Architecture**
@@ -64,10 +89,10 @@ What annoyed me:
 /studio:architecture for the planning PR of workout-logging. Nothing is built yet, so mark everything (planned).
 ```
 
-- [ ] **7. Planning PR.** Pushing makes the interview and decisions public.
+- [ ] **7. Planning PR.** The repo is public, so the results, design and spec will be too.
 
 ```text
-Commit the intent, spec and architecture on spec/workout-logging, push the branch and open the planning PR "spec: workout logging". I know the repo is public.
+Commit the gym test results, design, mockup, spec and architecture on spec/workout-logging, push the branch and open the planning PR "spec: workout logging". I know the repo is public.
 ```
 
 Read the PR and merge it yourself. That is your approval of the spec.
@@ -87,7 +112,7 @@ Repeat steps 9 to 13 for every ticket. Replace `<n>` with the issue number.
 **9. Plan.** Stay in plan mode.
 
 ```text
-Plan issue <n>. Read the issue, intent/workout-logging/spec.md, the ADRs and .claude/rules/ios-design.md. Name the files, the order, the risks and the tests that prove it, citing R-numbers. Once I approve, create the branch <n>-<slug> and commit the plan as intent/workout-logging/plan-<n>.md.
+Plan issue <n>. Read the issue, intent/workout-logging/spec.md and design.md, the ADRs and .claude/rules/ios-design.md. Name the files, the order, the risks and the tests that prove it, citing R-numbers. Once I approve, create the branch <n>-<slug> and commit the plan as intent/workout-logging/plan-<n>.md.
 ```
 
 **10. Build**
@@ -99,7 +124,7 @@ Build the plan for issue <n> with superpowers:executing-plans, inline. Start eac
 **11. See it work**
 
 ```text
-Run the app in the simulator and show me the change working. Check the largest text size and dark mode, and check the VoiceOver labels. List what I still need to try on my iPhone.
+Run the app in the simulator and show me the change working. Compare any screen with intent/workout-logging/mockup.html. Check the largest text size and dark mode, and check the VoiceOver labels. List what I still need to try on my iPhone.
 ```
 
 **12. Review.** Two prompts, one after the other.
