@@ -1,0 +1,16 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+.build/
+*.xcresult
+*.ipa
+*.dSYM.zip
+.DS_Store
+
+# Signing keys and profiles: never commit these
+*.p8
+*.p12
+*.mobileprovision
+.claude/settings.local.json
+CLAUDE.local.md
