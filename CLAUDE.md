@@ -37,6 +37,7 @@ Run all of them before reporting any task complete, and paste the output. If a t
 - Before reporting a task done, run every check under "Verifying your work" and paste the output. A Stop hook runs type-check and lint on uncommitted code. For user-facing changes, also run `/verify` on the running app.
 - Before the PR: `/code-review`, then for features the `studio:spec-reviewer` agent against the spec and plan.
 - The architecture lives in `docs/architecture.md` (`/studio:architecture`, C4 context and containers, data model, key flows), with an interactive artifact generated from it. Update it in the PR that changes the architecture; refresh the artifact after a feature's last ticket merges. It's for people: don't load it into this file.
+- Design follows Apple's Human Interface Guidelines. The rules that matter here are in `.claude/rules/ios-design.md`, which loads by itself with Swift files; read it yourself before writing a spec or plan with a screen, card, notification or Siri reply, and put the design choices in the spec as testable requirements.
 - Code-level decisions go in `docs/adr/` (format from `/studio:domain-modeling`); domain terms go in `GLOSSARY.md`.
 - A mistake made twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line under Gotchas. Show the check fails on the real mistake. Hooks are only for rules that must hold every time. Keep this file under 200 lines; never describe architecture Claude can read from the code.
 

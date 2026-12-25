@@ -24,7 +24,7 @@ Check every sentence against the app's log, not against Siri's reply. In the spi
 ## Also check
 
 - [ ] Siri's follow-up question for the weight, answered by voice
-- [ ] "Undo that", with and without the app's name
+- [ ] "Undo that", with and without the app's name, and twice in a row
 - [ ] A card scheduled for later appears on time
 - [ ] Tapping the card works on a locked phone
 
@@ -38,7 +38,7 @@ Check every sentence against the app's log, not against Siri's reply. In the spi
 | Two-step | One-sentence | Version 1 |
 |---|---|---|
 | Pass | Either | Voice first, two-step |
-| Fail | Either | Card first, with buttons to change reps and weight. Voice is an extra |
+| Fail | Either | Card first, still with one button. Changing reps or weight opens the app at that exercise. Voice is an extra |
 
 One-sentence can't rescue a failed two-step test, because it can't ship in the App Store yet. Its result decides whether to add it once it can.
 
