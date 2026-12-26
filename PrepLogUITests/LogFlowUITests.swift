@@ -16,6 +16,8 @@ final class LogFlowUITests: XCTestCase {
         app.launchEnvironment["PREPLOG_ROUTINE"] = "Thursday: Chest and back\nBench press 3x10 80 kg\nPull-up 2x8"
         if failingSaves { app.launchEnvironment["PREPLOG_FAIL_SAVES"] = "1" }
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "nl_NL"]
+        // The app keeps the unit of its first launch, which was in pounds if the simulator's region is the US.
+        app.launchArguments += ["-mainUnit", "kg"]
         if largestText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
