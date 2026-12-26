@@ -2,6 +2,8 @@
 
 Issue: [micahchrls/preplog-ios#52](https://github.com/micahchrls/preplog-ios/issues/52)
 
+Spec: R69 and R91 in `intent/workout-logging/spec.md`.
+
 ## Acceptance criteria
 
 - Going back from Check Routine and tapping Next keeps corrections. Changing the text first reads it again. A UI test covers both.
