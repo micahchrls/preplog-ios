@@ -1,19 +1,43 @@
 name: CI
 
-# Documents can't break the build, so a change to only these runs nothing.
+# Documents can't break the build, so a change to only these doesn't start a Mac.
 on:
   pull_request:
-    paths-ignore: ['**/*.md', 'intent/**', 'docs/**']
   push:
     branches: [main]
     paths-ignore: ['**/*.md', 'intent/**', 'docs/**']
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # `ci` is required on main. If paths-ignore skipped the whole workflow on a pull request, that check
+  # would wait forever. A job skipped by `if` counts as passed, so pull requests decide here.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Is it more than documents?
+        id: files
+        run: |
+          # This checkout is the pull request merged into its base, so the first parent is the base.
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if grep -qvE '(\.md$|^intent/|^docs/)' <<<"$files"; then code=true; else code=false; fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   ci:
+    needs: changes
+    # Skipped only when `changes` says so. If `changes` fails, the tests still run.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     # Free for public repos. On private ones, macOS minutes cost about ten times Linux ones.
     runs-on: xcode-27
     timeout-minutes: 30
