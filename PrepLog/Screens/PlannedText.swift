@@ -1,3 +1,5 @@
+import Foundation
+
 /// How a planned exercise reads on every screen, and how VoiceOver says it.
 extension RoutineExercise {
     /// "3 × 8–12"
@@ -33,8 +35,13 @@ func spokenSetsText(sets: Int, repsFrom: Int, repsTo: Int) -> String {
 func spokenPlanText(sets: Int, repsFrom: Int, repsTo: Int, weight: Weight?, type: WeightType) -> String {
     let start = spokenSetsText(sets: sets, repsFrom: repsFrom, repsTo: repsTo)
     guard let weight else { return "\(start), no weight yet" }
-    guard type == .bodyweight else { return "\(start) at \(weight.text(as: type))" }
-    if weight.hundredths == 0 { return "\(start) at bodyweight" }
-    return "\(start) with \(weight.number()) \(weight.unit.rawValue) "
+    return "\(start) \(spokenWeight(weight, as: type))"
+}
+
+/// "at 80 kg", "at bodyweight" or "with 20 kg of assistance"
+func spokenWeight(_ weight: Weight, as type: WeightType, locale: Locale = .current) -> String {
+    guard type == .bodyweight else { return "at \(weight.text(as: type, locale: locale))" }
+    if weight.hundredths == 0 { return "at bodyweight" }
+    return "with \(weight.number(locale: locale)) \(weight.unit.rawValue) "
         + (weight.hundredths > 0 ? "added" : "of assistance")
 }
