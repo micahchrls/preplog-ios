@@ -2,7 +2,7 @@
 
 Author: the owner, who is also the first user. Date: 2026-12-25. Status: approved.
 
-Details are in [decisions.md](decisions.md), background in [interview.md](interview.md), terms in [GLOSSARY.md](../../GLOSSARY.md).
+Details are in [decisions.md](decisions.md), screens in [design.md](design.md), background in [interview.md](interview.md), terms in [GLOSSARY.md](../../GLOSSARY.md).
 
 ## Problem
 
@@ -11,11 +11,12 @@ Bodybuilders who track their training have to stop mid-workout, open an app and 
 ## Proposed outcome
 
 - I paste my weekly routine once and check what the app made of it.
-- I log a set or a whole exercise in my own words, or with one tap on the card, with the phone locked.
+- I log a set or a whole exercise in my own words, or with one tap on the card, with the phone locked. I can also log everything by hand in the app.
 - I always hear or see what was saved. I can undo it, or correct it later in the app.
 - I can swap an exercise when a machine is busy, and move or merge a missed day.
 - If I forget, one silent nudge tells me nothing was logged.
-- I see whether I beat last time, how much of each day's plan I did, and can ask about my training.
+- I see whether I beat last time, how much of each day's plan I did and which muscles I trained, and can ask about my training.
+- Each workout lays a brick, so I see my year being built.
 
 It fails if I stop using it, or if it saves wrong data. It is ready for the App Store after 4 weeks in a row with at least 80% of planned days logged and no wrong data found later.
 
@@ -33,7 +34,7 @@ It fails if I stop using it, or if it saves wrong data. It is ready for the App 
 - Never save a guess: every number said is used, or the app asks again. Answers about training are counted from the log, never by a model.
 - It still works without Apple Intelligence.
 - Screens, card, nudge and Siri replies follow Apple's design guidelines ([rules](../../.claude/rules/ios-design.md)).
-- The feature list is closed. Adding one means taking one out.
+- The feature list is closed. Adding one means taking one out. The Dashboard and the muscle figure are the one exception (2026-12-26), because they only show what is already logged.
 
 ## Out of scope
 
@@ -44,6 +45,6 @@ It fails if I stop using it, or if it saves wrong data. It is ready for the App 
 
 ## Open questions
 
-1. **Can voice be the main way to log?** The [gym test](gym-test.md) decides, and the spec waits for it. If two-step voice fails, the card comes first and voice is an extra. The test app needs changes before the test.
+1. **Can voice be the main way to log?** The [gym test](gym-test.md) decides, and the spec waits for it. If two-step voice fails, the card comes first and voice is an extra. Logging by hand works either way.
 2. **Is one-sentence logging available on the owner's iPhone?** Blogs, not Apple, say the preview isn't offered in the EU. If so, only two-step voice can be tested.
 3. **Is the name PrepLog free?** A US App Store search found no exact match, but a trademark check is still needed before the first upload, because the bundle ID can't change after that.

@@ -113,7 +113,7 @@ Three tabs: **Today**, **Dashboard**, **Routine**. Settings opens from the gear 
   2. The workout grid (22) over the last 12 months or one calendar year: number of workouts, and the average per week once there are 4 weeks.
   3. The last workout.
   4. The four latest exercises against last time, and a link to all.
-- **Actions:** a day square opens Day. A tap in the year opens Calendar at that month. VoiceOver reads each day square in words (22); for the year, see open question 5.
+- **Actions:** a day square opens Day. A tap in the year opens Calendar at that month. VoiceOver reads each day square in words (22); the year is read as two summaries.
 - **States:** nothing logged yet, first week ("Each day you log lays a brick."), no routine (counts workouts instead of planned days).
 
 ## Calendar
@@ -168,7 +168,7 @@ The gym test decides. Only these texts differ; the screens, the card and Siri st
 | Dashboard | A: this week, then the year. B: one month, year behind a link | A | The year shows how often I train at a glance, and this week stays big enough to tap |
 | Color | Brick, plate yellow, green, purple | Brick | Each workout lays a brick: the same shape is in the icon, the grid and the set marks |
 
-Settled in the design, because the decisions don't cover it:
+Settled in the design, beyond the decisions:
 
 - **Grid steps:** under a third of the planned sets, under two thirds, under all, all.
 - **Muscle figure:** front and back, on Today, Day and Exercise. A planned muscle is outlined and fills from the bottom as its working sets are logged. A trained muscle is solid. The names and sets are always written next to it. It is not on the card, and it never says what to train.
@@ -263,9 +263,5 @@ Back has no single shape there, so Deadlift doesn't color the lower back.
 ## Open questions
 
 1. **Voice or card first?** The gym test decides, and the spec waits for it.
-2. **What comes out for the muscle figure?** The intent closes the feature list: adding one means taking one out. The figure is new. The Dashboard mostly shows what decisions 19 and 22 already ask for, plus the average per week. Before the spec, the owner names what comes out or allows both as an exception, and `intent.md` and `decisions.md` say so.
-3. **Is pasting again enough to change the week?** Exercises can be edited one by one, but adding, removing or reordering them, or renaming a day, means pasting the routine again.
-4. **Should a later day this week move too?** Only today and missed days can be moved now.
-5. **Does VoiceOver read all 365 days of the year view?** Decision 22 says it reads each day in words. The mockup does that for this week and in Calendar, but reads the year as two summaries ("16 workouts"), each opening its last month. Suggested: keep it so, and add that to decision 22.
 
-`GLOSSARY.md` needs two small updates with the spec: "Dashboard" is missing, and the workout grid is described as one square per day, while the year view draws bricks.
+Settled on 2026-12-26 in [decisions.md](decisions.md): the closed feature list (exception for the Dashboard and the muscle figure), changing the week (31), moving later days (17) and VoiceOver on the year (22).

@@ -10,6 +10,8 @@ Changed from the interview:
 
 Changed later on 2026-12-25, after checking the decisions against Apple's [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines): decisions 4, 9, 13, 16, 22 and 23, and version 1 if voice fails in the [gym test](gym-test.md).
 
+Changed on 2026-12-26, after the [design](design.md) was approved: decisions 17 and 22, and new decisions 27 to 31.
+
 ## Decisions
 
 **Voice**
@@ -38,20 +40,29 @@ Changed later on 2026-12-25, after checking the decisions against Apple's [Human
 14. "Today" without a time: Siri asks for one. The card appears then, with the alert Apple requires.
 15. Logging without saying "start" begins today's workout and shows the card. On a rest day it is a workout without a plan, and Siri says so.
 16. One workout per day. It ends when the plan is done or 2 hours after the last log. A later log that day reopens it. Past midnight, it belongs to the day it started. When the plan is done, the card's last state is a short summary, for 15 to 30 minutes.
-17. Moving or merging days happens in the app, for this week only. An exercise in both days appears once, with the higher number of sets.
+17. Moving or merging days happens in the app, for this week only. An exercise in both days appears once, with the higher number of sets. Only today, before its first log, and missed days can be moved, not later days.
 18. "Instead of seated row" ticks off seated row. The new exercise is compared with its own last time. An unplanned exercise without "instead of" is saved as extra.
 
 **Looking back**
 19. Beating last time: a heavier best set wins; then more reps in that set; then more total reps at that weight. For bodyweight exercises, more added weight or less assistance is heavier.
 20. Warm-ups never count for the last weight or the comparison. Effort is optional and never asked for.
 21. One main muscle per exercise.
-22. Grid: darkness is planned working sets done. Rest and moved days are neutral, and marked with a shape as well as a color. VoiceOver reads each day in words ("6 of 8 sets"). No streak. A workout without a plan counts as full. Changing the routine never recolours old days.
+22. Grid: darkness is planned working sets done. Rest and moved days are neutral, and marked with a shape as well as a color. VoiceOver reads each day in words ("6 of 8 sets") in this week and in Calendar, and the year as two summaries. No streak. A workout without a plan counts as full. Changing the routine never recolours old days.
 
 **App**
 23. One silent nudge at 20:00 (adjustable) on every planned day with nothing logged, or 2 hours after a planned time later than that. None on rest or moved days. It states a fact ("Chest and back: nothing logged today") and never gives an instruction.
 24. Without Apple Intelligence, plain rules still work. Anything else means repeating it or filling in a form.
 25. CSV export stays in the MVP: one button, one file, no import.
 26. App Store release after 4 weeks in a row with at least 80% of planned days logged, and no wrong data found later. The 4 weeks run on the build that ships: two-step, without one-sentence logging in it.
+
+**Design** (2026-12-26, details in [design.md](design.md))
+27. There are three full ways to log: voice, the card, and by hand in the app. By hand is not just a fallback: it covers new logs, warm-ups, swaps, corrections and earlier days, without Siri or the card.
+28. The theme is brick by brick: each workout lays a brick. The brick is a set on the card, a day in the year and the app icon. A missed day never breaks the wall.
+29. The app has three tabs: Today, Dashboard and Routine. The Dashboard shows this week, the workout grid over a year, the last workout, and exercises against last time.
+30. A muscle figure on Today, Day and Exercise shows the main muscles planned and trained, with their names next to it. It never says what to train, and it is not on the card. The shapes come from [MuscleMap](https://github.com/melihcolpan/MuscleMap) (MIT), so the app shows its license notices. No exercise photos: the free set we found doesn't have clear image rights.
+31. Pasting the routine again is how days and exercises are added, removed, reordered or renamed. Single exercises can be edited.
+
+The feature list stays closed. The Dashboard and the muscle figure are a one-time exception, because they only show what is already logged.
 
 **Assumptions (in the plan the owner approved, but never asked about separately)**
 - An exercise's first time gets no verdict against last time.
@@ -62,4 +73,4 @@ Changed later on 2026-12-25, after checking the decisions against Apple's [Human
 
 - **Region:** blogs, not Apple, say the preview isn't offered on iPhones in the EU. If that applies to the owner, only the two-step build can be tested.
 - **Name:** a US App Store search showed no exact "PrepLog". That is not a trademark check, which is still needed before the first upload.
-- **Spike changes:** before the gym test it needs the PrepLog name, a second build, "undo that", the new-exercise question, the new weight rules, and the owner's real exercises instead of the nine made-up ones. That is separate work in `rep-log-spike`.
+- **Gym test:** not run yet. The test app in `rep-log-spike` is ready, with both builds and the owner's real exercises.

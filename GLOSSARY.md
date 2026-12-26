@@ -1,6 +1,6 @@
 # PrepLog
 
-Logging bodybuilding workouts by voice or one tap, measured against a weekly routine and against last time.
+Logging bodybuilding workouts by voice, one tap or by hand, measured against a weekly routine and against last time.
 
 ## Language
 
@@ -59,8 +59,16 @@ The working set with the most weight, then the most reps.
 _Avoid_: Top set, PR
 
 **Workout grid**:
-One square per day, showing how much of that day's plan was done.
+One mark per day, showing how much of that day's plan was done: a brick in the year, a square in a week or month.
 _Avoid_: Streak
+
+**Dashboard**:
+The tab that shows this week, the workout grid, the last workout and exercises against last time.
+_Avoid_: History
+
+**Muscle figure**:
+The front and back body drawing that shows which main muscles are planned or trained.
+_Avoid_: Body map, heatmap
 
 ### Lock Screen
 

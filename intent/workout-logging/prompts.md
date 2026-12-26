@@ -12,7 +12,7 @@ Tick a step when it's done. Each **Session** heading is a new session. Open it i
 
 ## Session 2: test app, opened in `projects/rep-log-spike`
 
-- [ ] **2. Prepare the test app.** Paste your routine at the end.
+- [x] **2. Prepare the test app.** Paste your routine at the end.
 
 ```text
 Get this throwaway app ready for the gym test. Read these first, and don't edit them:
@@ -52,7 +52,7 @@ What annoyed me:
 <paste>
 ```
 
-- [ ] **4b. Design.** After you've approved the results, because they decide whether voice or the card comes first. It writes files, so leave plan mode.
+- [x] **4b. Design.** After you've approved the results, because they decide whether voice or the card comes first. It writes files, so leave plan mode.
 
 ```text
 Design version 1 of PrepLog before we write the spec. Read these first:
