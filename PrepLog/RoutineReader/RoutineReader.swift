@@ -199,8 +199,8 @@ enum RoutineReader {
         else { return .failure(Problem(reason: noSets, name: name)) }
         guard sets <= mostSets else { return .failure(Problem(reason: "More than \(mostSets) sets.", name: name)) }
 
-        // "3x8 - 12" is a range, but "3x10 - 60" is more likely a weight.
-        if let dash = match.4, dash != "-", repsTo > 2 * repsFrom {
+        // "3x8 - 12" is a range, but "3x10 - 60" is more likely a weight. Subtracts, because doubling can overflow.
+        if let dash = match.4, dash != "-", repsTo - repsFrom > repsFrom {
             return .failure(Problem(reason: "Couldn’t read “- \(repsTo)\(match.6)”.", name: name))
         }
 
