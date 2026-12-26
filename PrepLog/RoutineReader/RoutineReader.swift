@@ -141,16 +141,16 @@ enum RoutineReader {
     private static func heading(_ line: String) -> Heading? {
         guard let (weekday, rest) = day(atStartOf: line) else { return nil }
         let title = rest.replacing(/^ *[:,\-]? */, with: "")
-        let afterJoin = rest.replacing(/^ *(?:[\/&+,\-]|and\b)? */.ignoresCase(), with: "")
+        let afterJoin = rest.replacing(/^ *(?:[\/&+,\-]|and\b|to\b)? */.ignoresCase(), with: "")
         return Heading(
             weekday: weekday, title: title.isEmpty ? weekday.name : title,
             isRest: title.wholeMatch(of: /\(?rest(?: ?day)?\)?[.!]?/.ignoresCase()) != nil,
             hasSecondDay: day(atStartOf: afterJoin) != nil, hasExercise: title.contains(/\d ?x ?\d/))
     }
 
-    /// "Monday", "Mon", "Tues" and so on, with whatever comes after it.
+    /// "Monday", "Mon.", "Tues" and so on, with whatever comes after it.
     private static func day(atStartOf text: String) -> (weekday: Weekday, rest: String)? {
-        let pattern = /(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:days?)?\b(.*)/.ignoresCase()
+        let pattern = /(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:days?)?\b\.?(.*)/.ignoresCase()
         guard let match = text.wholeMatch(of: pattern),
             let weekday = Weekday.allCases.first(where: { $0.name.lowercased().hasPrefix(match.1.lowercased()) })
         else { return nil }
