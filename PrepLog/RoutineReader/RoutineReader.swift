@@ -10,6 +10,8 @@ nonisolated struct ReadLine: Identifiable, Hashable {
     var repsFrom: Int
     var repsTo: Int
     var startingWeight: Weight?
+    /// The text said "bodyweight", or a weight with + or −. Only a bodyweight exercise has those.
+    var saysBodyweight = false
 }
 
 /// A line the lifter has to fix or leave out.
@@ -88,7 +90,8 @@ enum RoutineReader {
                     result.lines.append(
                         ReadLine(
                             id: id, weekday: day, name: found.name, sets: found.sets, repsFrom: found.repsFrom,
-                            repsTo: found.repsTo, startingWeight: found.weight))
+                            repsTo: found.repsTo, startingWeight: found.weight?.weight,
+                            saysBodyweight: found.weight?.saysBodyweight ?? false))
                 }
             }
         }
@@ -135,7 +138,12 @@ enum RoutineReader {
         let sets: Int
         let repsFrom: Int
         let repsTo: Int
-        let weight: Weight?
+        let weight: FoundWeight?
+    }
+
+    private struct FoundWeight {
+        let weight: Weight
+        let saysBodyweight: Bool
     }
 
     private struct Problem: Error {
@@ -164,14 +172,14 @@ enum RoutineReader {
     }
 
     /// Everything after the reps: nothing, "bodyweight", or a weight with or without a unit.
-    private static func weight(_ text: String, mainUnit: WeightUnit) -> Result<Weight?, Problem> {
+    private static func weight(_ text: String, mainUnit: WeightUnit) -> Result<FoundWeight?, Problem> {
         let text = text.replacing(/^[ ,]*(?:(?:at|@) ?)?/.ignoresCase(), with: "")
-        func unreadable(_ part: String) -> Result<Weight?, Problem> {
+        func unreadable(_ part: String) -> Result<FoundWeight?, Problem> {
             .failure(Problem(reason: "Couldn’t read “\(part)”."))
         }
         if text.isEmpty { return .success(nil) }
         if text.wholeMatch(of: /bodyweight|bw/.ignoresCase()) != nil {
-            return .success(Weight(hundredths: 0, unit: mainUnit))
+            return .success(FoundWeight(weight: Weight(hundredths: 0, unit: mainUnit), saysBodyweight: true))
         }
 
         let pattern = /([+\-]?)(\d+(?:[.,]\d+)?)(?: ?(kg|kgs|kilos?|lbs?|pounds?)\b)?(.*)/.ignoresCase()
@@ -183,6 +191,6 @@ enum RoutineReader {
 
         let unit = match.3.map { $0.lowercased().hasPrefix("k") ? WeightUnit.kg : .lb } ?? mainUnit
         guard let weight = Weight(String(match.1 + match.2), unit: unit) else { return unreadable(text) }
-        return .success(weight)
+        return .success(FoundWeight(weight: weight, saysBodyweight: !match.1.isEmpty))
     }
 }
