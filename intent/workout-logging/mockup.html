@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrepLog version 1 mockup</title>
+<link rel="icon" href="data:,">
+<style>
+/* Colors: backgrounds, text and red are the iOS system palette. Brick sets the accent, the grid steps, the warning tint and the icon. */
+:root,[data-theme=light]{
+  --bg:#f2f2f7;--cell:#fff;--ink:#000;--ink2:#5f5f66;--sep:#d5d5da;--fill:#e6e6eb;
+  --tint:#a83a0c;--btn:#b8420f;--on:#fff;--soft:#fbe9e1;--warn:#6b4a00;--warnbg:#fff3cf;--red:#c4001d;
+  --card:rgba(250,250,252,.96);--glass:rgba(255,255,255,.94);--shade:rgba(0,0,0,.32);
+  --g1:#e08e68;--g1t:#1c1c1e;--g2:#cf6c3c;--g2t:#000;--g3:#a83a0c;--g3t:#fff;--g4:#571d07;--g4t:#fff;
+  --isl:#ff9d75;--ibtn:#c04a16;--ion:#fff;--ic:#b8420f;--if:#fff;
+  --rest:#c7c7cc;--page:#e3e4e8;--side:#f7f7f9;--wall1:#a9b7b9;--wall2:#5f7277;--fleck:rgba(255,255,255,.34)
+}
+[data-theme=dark]{
+  --bg:#000;--cell:#1c1c1e;--ink:#fff;--ink2:#a6a6ae;--sep:#38383b;--fill:#2f2f33;
+  --tint:#ff9d75;--btn:#c04a16;--on:#fff;--soft:#43230f;--warn:#ffd166;--warnbg:#3a2e0c;--red:#ff8a80;
+  --card:rgba(28,28,30,.96);--glass:rgba(44,44,47,.96);--shade:rgba(0,0,0,.55);
+  --g1:#7f3a1b;--g1t:#fff;--g2:#b9562a;--g2t:#fff;--g3:#f28a58;--g3t:#000;--g4:#ffd0b8;--g4t:#000;
+  --rest:#48484a;--page:#161618;--side:#1f1f22;--wall1:#2b3639;--wall2:#0d1214;--fleck:rgba(255,255,255,.13)
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--page);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+svg{display:block;flex:none}
+
+[data-theme=dark] .sheet{--bg:#1c1c1e;--cell:#2c2c2f;--fill:#3d3d42;--ink2:#b4b4bc;--sep:#46464b;--soft:#54301c;--glass:#48484d}
+
+/* Page around the phone */
+#wrap{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+#side{background:var(--side);border-right:1px solid var(--sep);padding:20px 12px 40px;height:100vh;overflow:auto;position:sticky;top:0}
+#side h1{font-size:17px;padding:0 10px}
+#side>p{font-size:13px;color:var(--ink2);padding:4px 10px 10px}
+#side h2{font-size:13px;font-weight:600;color:var(--ink2);padding:14px 10px 4px}
+#side button{display:block;width:100%;padding:6px 10px;border-radius:8px;font-size:14px}
+#side button:hover{background:var(--fill)}
+#side button[aria-current=true]{background:var(--btn);color:var(--on)}
+#stage{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px 8px}
+#ctl{position:sticky;top:0;z-index:99;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;background:var(--page)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tools button{min-height:34px;padding:0 11px;border-radius:17px;background:var(--side);border:1px solid var(--sep);font-size:14px}
+.tools .grp{flex-wrap:wrap}.tools button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+#jump{display:none;width:min(393px,100%);height:44px;border-radius:10px;padding:0 12px;background:var(--side);border:1px solid var(--sep)}
+@media(max-width:800px){#wrap{display:block}#side{display:none}#jump{display:block}#ctl{position:static!important}}
+
+/* Phone, true size: 393 x 852 points. Apple lists Live Activity sizes for it: card 371 wide, 84 to 160 high. Layouts are relative, and also checked at 375. */
+.frame{padding:11px;border-radius:66px;background:#0a0a0b;box-shadow:0 0 0 2px #55565b,0 20px 50px rgba(0,0,0,.28)}
+.phone{color:var(--ink);--p:1px;--t:1px;width:393px;height:852px;border-radius:55px;overflow:hidden;position:relative;background:var(--bg);font-size:calc(17*var(--p));line-height:1.3;user-select:none;-webkit-user-select:none}
+.phone.big{--p:2px;--t:1.3px}
+.status{position:absolute;inset:0 0 auto;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 46px;font-size:17px;font-weight:600;z-index:30;pointer-events:none}
+.status.wideisl{padding:6px 12px 0 20px}.status.inapp{background:var(--bg)}
+.status svg{height:13px;width:auto}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);background:#000;color:#fff;border-radius:22px;z-index:31;height:37px;width:126px}
+.homebar{position:absolute;bottom:0;left:96px;right:96px;height:22px;z-index:60;display:grid;place-items:center}
+.homebar i{width:139px;height:5px;border-radius:3px;background:currentColor}
+.wall{position:absolute;inset:0;color:#fff;background:
+  radial-gradient(circle at 20% 30%,var(--fleck) 0 1.2px,transparent 1.6px) 0 0/37px 41px,
+  radial-gradient(circle at 70% 60%,var(--fleck) 0 .9px,transparent 1.3px) 0 0/53px 47px,
+  radial-gradient(circle at 45% 85%,var(--fleck) 0 1.5px,transparent 1.9px) 0 0/71px 67px,
+  linear-gradient(165deg,var(--wall1),var(--wall2))}
+.wall.dim{background:#000}
+.clock{position:absolute;top:74px;left:0;right:0;text-align:center;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.clock b{display:block;font-size:92px;font-weight:600;line-height:1;letter-spacing:-3px}
+.clock span{font-size:20px;font-weight:600}
+.lockstack{position:absolute;left:11px;right:11px;bottom:88px;display:flex;flex-direction:column;gap:8px}
+
+/* Card */
+.card{width:100%;max-height:160px;overflow:hidden;border-radius:26px;background:var(--card);color:var(--ink);padding:14px;position:relative;cursor:pointer}
+.card.is-done,.card.is-noplan{padding:16px}
+.c1{display:flex;justify-content:space-between;gap:10px;font-size:min(calc(17*var(--p)),24px);font-weight:600;line-height:20px}
+.c1 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c1 span+span{flex:none;color:var(--ink2);font-weight:500}
+.c2{display:flex;justify-content:space-between;align-items:center;gap:10px;height:34px;margin-top:3px}
+.c2 b{font-size:28px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.c2 b.mid{font-size:22px}.c2 b.long{font-size:17px;letter-spacing:-.2px;line-height:17px;white-space:normal}.c2 b.xl{font-size:15px;line-height:16px}
+.c3{font-size:15px;font-weight:500;color:var(--ink2);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:5px;align-items:center}
+.c3 span{overflow:hidden;text-overflow:ellipsis}.c3.ok{color:var(--ink)}.c3 svg{color:var(--tint)}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:22px;background:var(--btn);color:var(--on);font-weight:600;font-size:min(calc(17*var(--p)),26px);margin-top:9px}
+.big .card .c1{line-height:28px}.big .card .c3,.big .card .wallmarks{display:none}.big .c2 b{font-size:32px}.big .c2 b.mid{font-size:23px}.big .c2 b.long{font-size:17px}
+.isl.exp.just .xt{height:22px}.isl.exp.just .c1{line-height:19px;margin:0}.isl.exp.just .c2{height:26px}.isl.exp .c3{font-size:13px;line-height:16px;color:#fff}.isl.exp.just .go{margin-top:5px}
+.big .card.just .c1{line-height:24px}.big .card.just .c2{height:32px;margin-top:1px}.big .card.just .c3{display:flex;font-size:15px;line-height:20px}.big .card.just .go{margin-top:6px}
+.dim .card{--tint:var(--isl);background:#0d0d0f;color:#fff;box-shadow:0 0 0 1px #2c2c30}
+.dim .c1 span+span,.dim .c3{color:#a6a6ae}.dim .go{background:none;box-shadow:inset 0 0 0 1.5px #77777f;color:#c9c9d0}.dim .clock{opacity:.7}
+/* Dynamic Island */
+.isl.compact{width:auto;min-width:230px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:15px;font-weight:600;cursor:pointer;color:var(--isl)}
+.isl.compact span{min-width:44px}.isl.compact span+span{text-align:right}
+.mini{position:absolute;top:11px;z-index:31;right:78px;height:37px;min-width:37px;border-radius:19px;background:#000;color:var(--isl);font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 7px;cursor:pointer}
+.isl.timer{width:200px;left:calc(50% - 22px);display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:15px;font-weight:600;color:#ffb340}
+.isl.exp{width:calc(100% - 22px);height:auto;max-height:160px;border-radius:40px;padding:11px 20px 14px;overflow:hidden;cursor:pointer;--tint:var(--isl);--ink2:#a6a6ae;--btn:var(--ibtn);--on:var(--ion)}
+.xt{display:flex;justify-content:space-between;align-items:center;height:26px;font-size:16px;font-weight:600;color:var(--isl)}
+
+.isl.exp .c1{margin-top:2px;line-height:21px}.isl.exp .c2{height:30px;margin-top:0}.isl.exp .c2 b{font-size:22px}.isl.exp .c2 b.long{font-size:16px}.isl.exp .go{margin-top:6px}
+.icons{position:absolute;top:90px;left:28px;right:28px;display:grid;grid-template-columns:repeat(4,60px);justify-content:space-between;gap:28px 0}
+.icons i{height:60px;border-radius:15px;background:rgba(255,255,255,.2)}
+.icons button{text-align:center;font-size:12px;font-weight:500;width:68px;margin:0 -4px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.icons button span{display:grid;place-items:center;width:60px;height:60px;border-radius:15px;background:var(--ic);color:var(--if);margin:0 4px 5px}
+/* Notification and Siri */
+.note{display:flex;gap:10px;align-items:center;background:var(--card);color:var(--ink);border-radius:24px;padding:13px 14px;width:100%}
+.note .app{width:38px;height:38px;border-radius:10px;background:var(--btn);display:grid;place-items:center;flex:none}
+.note b,.note span{display:block;font-size:15px}.note .when{margin-left:auto;align-self:flex-start;font-size:13px;color:var(--ink2)}
+.siri{max-height:430px;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:28px;background:var(--card);color:var(--ink)}
+.siri p{max-width:88%;font-size:16px;line-height:1.3;padding:8px 13px;border-radius:18px}
+.siri .u{align-self:flex-end;background:var(--fill)}.siri .s{align-self:flex-start;background:var(--soft);font-weight:500}
+.siri small{font-size:13px;color:var(--ink2);padding:4px 4px 0}
+.siri.tall{max-height:560px}
+
+/* App */
+.screen{position:absolute;inset:0;overflow:auto;padding:54px 16px 120px;background:var(--bg);scrollbar-width:none}
+.screen::-webkit-scrollbar,.sheet .body::-webkit-scrollbar{display:none}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:50px;gap:8px;position:sticky;top:0;z-index:25}
+.bar>div{display:flex;gap:8px}
+.rnd{width:44px;height:44px;border-radius:22px;background:var(--glass);box-shadow:0 1px 5px rgba(0,0,0,.14);display:grid;place-items:center;color:var(--ink)}
+.pill{min-height:44px;padding:0 17px;border-radius:22px;background:var(--glass);box-shadow:0 1px 5px rgba(0,0,0,.14);font-weight:500;font-size:min(calc(17*var(--p)),24px)}
+.pill.main{background:var(--btn);color:var(--on);font-weight:600;box-shadow:none}
+.pill:disabled,.wide:disabled{background:var(--fill);color:var(--ink2)}
+h2.big1{font-size:calc(34*var(--t));line-height:1.12;letter-spacing:-.5px;font-weight:700;padding:4px 4px 0;overflow-wrap:anywhere}
+.sub{color:var(--ink2);padding:3px 4px 0;font-size:calc(16*var(--p))}
+.wide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:6px 16px;border-radius:25px;background:var(--btn);color:var(--on);font-weight:600;margin-top:14px;text-align:center}
+.wide.alt{background:var(--soft);color:var(--tint)}
+.sec{margin-top:22px}
+.sec>h3{font-size:calc(16*var(--p));font-weight:600;color:var(--ink2);padding:0 16px 7px}
+.sec>p{font-size:calc(13*var(--p));color:var(--ink2);padding:7px 16px 0}
+.list{background:var(--cell);border-radius:24px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 16px;position:relative}
+.row+.row::before,.row+.srow::before,.srow+.srow::before,.srow+.row::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--sep)}
+.row .g{flex:1;min-width:0}.row .g b{font-weight:600;display:block}.row .g span{display:block;color:var(--ink2);font-size:calc(15*var(--p))}
+.row .g .v{display:flex;align-items:center;gap:5px;color:var(--ink);margin-top:2px}
+.row .val{color:var(--ink2);text-align:right}.row.act{color:var(--tint);font-weight:500}.row.del{color:var(--red)}
+.row.hit{background:var(--soft)}
+.row svg.chev{color:var(--ink2)}
+.vi{width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;flex:none;background:var(--fill);color:var(--ink)}
+.vi.beat{background:var(--btn);color:var(--on)}
+.pick{position:relative;display:inline-flex;align-items:center;color:var(--tint)}
+.pick select{appearance:none;-webkit-appearance:none;min-height:44px;min-width:44px;padding:0 20px 0 6px;max-width:190px;text-overflow:ellipsis;text-align:right}
+.pick svg{position:absolute;right:2px;pointer-events:none}
+.two .fixed{min-height:44px;display:flex;align-items:center;padding-left:6px;color:var(--ink2)}
+.pick select{field-sizing:content}.big .pick select{max-width:310px}.big .wallhead .pick select{max-width:none}.big .row svg,.big .tip svg,.big .v .vi{zoom:1.5}.big .v .vi svg{zoom:1}.wideisl svg rect:nth-child(-n+4){display:none}.key .ramp{gap:4px}
+.pick option{color:#000;background:#fff}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;background:var(--glass);border-radius:32px;padding:4px;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:20}
+.tabs button{width:96px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--fill);color:var(--tint)}
+.prog{display:flex;align-items:baseline;gap:8px;padding:12px 4px 0}.prog b{font-size:calc(22*var(--t))}
+.tip{display:flex;align-items:center;gap:10px;margin-top:14px;padding:4px 4px 4px 16px;border-radius:22px;background:var(--soft)}
+.tip span{flex:1;font-size:calc(15*var(--p));padding:8px 0}
+.tip button{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2)}
+.tipx{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);margin-right:-14px}.field[value=""]:placeholder-shown+.tipx{visibility:hidden}
+.empty{text-align:center;padding:70px 16px 10px}.empty svg{margin:0 auto 16px;color:var(--tint)}
+.empty b{display:block;font-size:calc(22*var(--t));line-height:1.2}.empty p{color:var(--ink2);margin-top:8px}
+
+/* Grid */
+.gh,.grid{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:4px}
+.gh{padding:0 0 6px;text-align:center;font-size:13px;color:var(--ink2);font-weight:600}
+.sq{height:46px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:600;line-height:1.15;position:relative}
+.sq small{font-size:11px;font-weight:600}
+.sq.miss{box-shadow:inset 0 0 0 2px var(--ink2)}
+.sq.rest,.sq.moved{color:var(--ink2);border-radius:23px;background:var(--fill)}
+.sq.moved{background:none;box-shadow:inset 0 0 0 1.5px var(--sep)}
+.sq.fut{color:var(--ink2);font-weight:500}
+.sq.l1{background:var(--g1);color:var(--g1t)}.sq.l2{background:var(--g2);color:var(--g2t)}.sq.l3{background:var(--g3);color:var(--g3t)}.sq.l4{background:var(--g4);color:var(--g4t)}
+.sq.today{outline:3px solid var(--ink);outline-offset:-1px}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;padding:12px 4px 0;font-size:calc(13*var(--p));color:var(--ink2)}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:18px;height:18px;border-radius:5px;display:inline-block}
+.gnav{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px 4px}.gnav b{font-size:calc(17*var(--p))}.gnav div{display:flex}
+.gnav button{width:44px;height:44px;display:grid;place-items:center;color:var(--tint)}.gnav button:disabled{color:var(--sep)}
+
+.sq.off{visibility:hidden}.sq.pre{color:var(--ink2);font-weight:500}
+.big .sq{font-size:21px;height:60px}.big .sq small{font-size:14px}.big .gh{font-size:19px}
+/* Dashboard */
+.panel{background:var(--cell);border-radius:24px;padding:14px 14px 16px}
+.ptop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;margin-top:-6px}
+.ptop b{font-size:calc(20*var(--t))}.panel>p{color:var(--ink2);font-size:calc(15*var(--p));margin-bottom:8px}
+.band{display:block;width:100%;padding:4px 0;border-radius:8px}
+.band .ml{display:block;position:relative;height:calc(17*var(--p));margin-left:16px;font-size:min(calc(12*var(--p)),20px);color:var(--ink2)}.band .ml span{position:absolute;top:0;white-space:nowrap}
+.band .bb{display:flex}.band .dl{width:16px;flex:none;display:grid;grid-template-rows:repeat(7,1fr);font-size:11px;line-height:0;align-items:center;color:var(--ink2)}
+.band svg{flex:1;min-width:0;height:auto}
+.y1{fill:var(--g1)}.y2{fill:var(--g2)}.y3{fill:var(--g3)}.y4{fill:var(--g4)}.ymiss{fill:none;stroke:var(--ink2);stroke-width:1.1}.yrest{fill:var(--rest)}.ymoved{fill:var(--ink2)}.ypre{fill:var(--sep)}.ynow{fill:none;stroke:var(--ink);stroke-width:1.6}
+.spin{width:34px;height:34px;margin:0 auto 18px;border-radius:50%;border:4px solid var(--fill);border-top-color:var(--tint);animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+.info{background:var(--soft);border-radius:24px;padding:12px 16px;margin-top:8px;font-size:calc(15*var(--p))}
+.tools .grp{display:flex;border:1px solid var(--sep);border-radius:17px;overflow:hidden;background:var(--side)}.tools .grp button{border:0;border-radius:0}
+
+/* Every button shows that it is pressed */
+.phone button:not(:disabled):active,.phone [role=button]:active{opacity:.55}
+.tabs,.rnd,.pill:not(.main),.menu{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.bar .st{position:absolute;left:104px;right:104px;text-align:center;font-weight:600;font-size:17px;line-height:1.1;text-wrap:balance;opacity:0;pointer-events:none}.bar .st.long{font-size:13px}.bar .pill{font-size:17px}
+.bar::before{content:"";position:absolute;inset:-54px -16px -8px;background:linear-gradient(var(--bg) 80%,transparent);opacity:0;pointer-events:none;z-index:-1}
+.up .bar .st,.up .bar::before{opacity:1}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ink2);opacity:.5;margin:6px auto -6px}
+.asheet{position:absolute;z-index:52;left:10px;right:10px;bottom:34px;background:var(--cell);border-radius:34px;padding:16px}
+.asheet p{text-align:center;color:var(--ink2);font-size:min(calc(15*var(--p)),24px);padding:2px 8px 14px}.asheet button{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--fill);text-align:center;font-weight:600;font-size:min(calc(17*var(--p)),24px)}.asheet button+button{margin-top:8px}
+/* Bricks */
+.wallmarks{display:block}.wallmarks .on{fill:var(--tint)}.wallmarks .off{fill:none;stroke:var(--ink2);stroke-width:1.5}.dim .wallmarks .on{fill:none;stroke:var(--tint);stroke-width:1.5}
+.wallhead b{display:block;font-size:calc(20*var(--t));line-height:1.25;font-weight:600;padding:0 4px}.wallhead .pick{margin:0 0 4px -2px}.wallhead .pick select{text-align:left;padding-left:6px;max-width:250px}
+.brk{width:20px!important;height:12px!important;border-radius:3px!important}
+/* Muscles: outlined = in the plan, filled from the bottom = sets done. Names always stand next to the figure. */
+.mus{display:flex;align-items:center;gap:20px;margin-top:16px;padding:0 4px}.sec .mus{margin-top:0}
+.fig{width:calc(118*var(--t));height:auto}.fig .mb{fill:var(--rest)}.fig .mp{fill:var(--soft);stroke:var(--tint);stroke-width:11;stroke-linejoin:round}.fig .md{fill:var(--tint)}
+.mnames{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:calc(15*var(--p));line-height:1.3}.mnames b{font-weight:600}.mnames span{color:var(--ink2)}
+.big .mus{flex-direction:column;align-items:flex-start;gap:12px}.big .mnames{width:100%}
+/* Compare */
+.verdict{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 16px;border-radius:24px;background:var(--cell)}
+.verdict .vi{width:34px;height:34px;border-radius:17px}.verdict b{display:block;font-size:calc(20*var(--t))}.verdict span{color:var(--ink2);font-size:calc(15*var(--p))}
+.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:11px 16px;text-align:left;font-variant-numeric:tabular-nums}
+.cmp th{font-size:calc(13*var(--p));color:var(--ink2);font-weight:600}.cmp tr+tr{border-top:1px solid var(--sep)}
+.cmp td:first-child{color:var(--ink2)}.cmp td.best{font-weight:700}.cmp td.best small{display:block;font-size:calc(12*var(--p));color:var(--tint);font-weight:600}
+.cmp .wu td{color:var(--ink2);font-size:calc(15*var(--p))}
+
+/* Sheet, menu, alert */
+.shade{position:absolute;inset:0;background:var(--shade);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:58px;background:var(--bg);border-radius:34px 34px 0 0;z-index:41;display:flex;flex-direction:column}
+.sheet.half{top:auto;max-height:780px}
+.new{animation:up .32s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(60%)}}
+.sheet header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 14px 6px;gap:6px}
+.sheet header h2{font-size:min(calc(17*var(--p)),24px);text-align:center;line-height:1.2}
+.sheet header>:last-child{justify-self:end}.sheet header>:first-child{justify-self:start}
+.sheet .body{overflow:auto;padding:4px 16px 44px;scrollbar-width:none}
+.srow{display:grid;grid-template-columns:44px 1fr 1fr;align-items:center;gap:6px;padding:5px 8px;position:relative}
+.srow .n{width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:2px;font-weight:600;color:var(--tint)}
+.step{display:flex;align-items:center;background:var(--fill);border-radius:14px;min-width:0}
+.step button{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.step input{width:100%;min-width:0;height:44px;text-align:center;font-weight:600;user-select:text;-webkit-user-select:text;font-size:min(calc(17*var(--p)),24px)}
+.shead{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;padding:10px 8px 2px;font-size:calc(13*var(--p));color:var(--ink2);text-align:center;font-weight:600}
+.big .srow,.big .shead{grid-template-columns:44px 1fr}.big .srow .step+.step{grid-column:2}.big .shead span:last-child{display:none}
+.big .row{flex-wrap:wrap}.big .row .g{flex-basis:60%}.big .cmp th,.big .cmp td{padding:10px 8px}.big .cmp{font-size:24px}.big .cmp th{font-size:20px}
+.big .key{font-size:20px}
+.step em{display:none}.big .srow .step em{display:block;font-style:normal;font-size:20px;color:var(--ink2)}
+.seg{display:flex;background:var(--fill);border-radius:22px;padding:2px}
+.seg button{flex:1;min-width:52px;min-height:44px;border-radius:20px;text-align:center;font-weight:500;font-size:min(calc(16*var(--p)),22px)}
+.seg button[aria-pressed=true]{background:var(--cell);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:600}
+[data-theme=dark] .seg button[aria-pressed=true]{background:#5a5a60}
+.txt{width:100%;min-height:290px;border-radius:24px;background:var(--cell);padding:14px 16px;resize:none;display:block;user-select:text;-webkit-user-select:text;line-height:1.4}
+.field{width:100%;min-height:44px;user-select:text;-webkit-user-select:text}
+.row .field{text-align:right;flex:1;min-width:60px}
+.field::placeholder,.step input::placeholder{color:var(--ink2);font-weight:400;opacity:1}
+.fix{background:var(--warnbg);border-radius:24px;padding:14px 16px 8px}.fix+.fix{margin-top:8px}.fix p{color:var(--warn);font-weight:500;font-size:calc(15*var(--p))}
+.fix div{display:flex;gap:18px;flex-wrap:wrap}.fix button{min-height:44px;min-width:44px;color:var(--tint);font-weight:600}
+.two{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:0 -6px}
+.item{padding:10px 16px 4px;position:relative}.item+.item::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--sep)}
+.item .top{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center}.item .top b{font-weight:600}.item .top span{color:var(--ink2);text-align:right}
+.tog{width:64px;height:44px;display:grid;place-items:center}.tog i{width:62px;height:28px;border-radius:14px;background:#8a8a91;position:relative;display:block}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:37px;height:24px;border-radius:12px;background:#fff}
+.tog[aria-checked=true] i{background:var(--btn)}.tog[aria-checked=true] i::after{left:23px}
+.menu{position:absolute;z-index:50;background:var(--glass);border-radius:24px;box-shadow:0 8px 40px rgba(0,0,0,.3);padding:8px;min-width:230px;max-width:330px}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:4px 14px;border-radius:14px}.menu button.del{color:var(--red)}
+.alert{position:absolute;z-index:52;left:44px;right:44px;top:50%;transform:translateY(-50%);background:var(--cell);border-radius:34px;padding:22px 16px 16px}
+.alert b{display:block;padding:0 8px;font-size:min(calc(17*var(--p)),26px)}.alert p{padding:8px 8px 16px;font-size:min(calc(16*var(--p)),24px)}
+.alert div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.alert.one div{grid-template-columns:1fr}
+.alert button{min-height:48px;border-radius:24px;background:var(--fill);text-align:center;font-weight:600;font-size:16px;padding:4px 8px}
+.welcome{position:absolute;inset:0;background:var(--bg);padding:110px 24px 40px;display:flex;flex-direction:column;overflow:auto}
+.welcome .card{width:100%;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.18);margin-bottom:34px;flex:none}
+.welcome h2{font-size:calc(28*var(--t));line-height:1.12;letter-spacing:-.5px}.welcome p{margin-top:12px;color:var(--ink2)}
+.welcome .end{margin-top:auto;padding-top:20px}
+@media(prefers-reduced-motion:reduce){.new,.spin{animation:none}}
+</style>
+</head>
+<body>
+<!--
+The body figure uses the male front and back shapes of MuscleMap (github.com/melihcolpan/MuscleMap), unchanged.
+Those shapes first appeared in react-native-body-highlighter (github.com/HichamELBSI/react-native-body-highlighter), also MIT.
+
+MIT License
+
+Copyright (c) 2026 Melih Colpan
+Copyright (c) 2022 ELABBASSI Hicham
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<path id="m-front" d="M264.21 435.53c-4.88-3.13-5.75-12.11-5.39-17.36q.03-.53.51-.75 1.8-.84 3.43.85 10.05 10.45 22.57 16.9c3.64 1.89 5.54 3.62 4.79 7.8q-.42 2.35-2.82 1.87-12.45-2.49-23.09-9.31z M287.33 452.44c-4.05 4.46-10.38 11.38-16.28 14.3a.84.83 51.1 01-.9-.1c-6.29-5.17-12.54-18.97-14.21-25.09q-.91-3.34.85-8.81.12-.39.35-.05c2.41 3.65 4.59 7.74 8.67 9.76q10.18 5.05 21.27 9.01a.61.61 0 01.25.98z M297.3 487.82c-7.36-4.23-16.68-11.37-20.55-17.57q-.32-.5.09-.92 8.72-9.04 19.84-17.87 1.46-1.17 2.81-1.67a.44.44 0 01.59.43c-.28 10.08-.4 20.42.65 30.43q.34 3.26-.68 6.15a1.9 1.9 0 01-2.75 1.02z M257.35 456.18l13.68 16.63a1.86 1.82 22.9 01.4.95c.59 5.4-2.02 12.71-3.8 17.56q-.3.84-.84.13-11.85-15.55-9.77-35.17.04-.45.33-.1z M271.69 494.07a1.53 1.52-61.8 01-.49-1.64l4.2-13.58a.98.98 0 011.51-.5c3.2 2.32 21.89 14.05 22.26 16.7q1.15 8.32.66 16.79a.9.9 0 01-1.34.73q-14.24-8.05-26.8-18.5z M299.35 544.62c-7.52-6.03-16.15-13.43-24.23-21.24-6.93-6.7-6-17.19-4.88-26.06a.44.44 0 01.72-.28q13.31 11.88 28.41 21.38.43.27.6.75c2.33 6.49.95 18.37-.07 25.23q-.09.59-.55.22z M299.09 575.53c-7.98-3.65-27.57-15.86-28.06-26.2q-.57-11.91.46-24.3a.36.36 0 01.67-.15q.84 1.36 2.17 2.54 10.59 9.45 21.68 18.31c4.37 3.49 4.34 6.46 4.16 11.74q-.3 8.82-.42 17.64-.01.72-.66.42z M308.17 657.58c-7.39-.13-12.41-4.13-17.14-9.39q-11.86-13.22-23.92-26.37-.33-.36-.33-.85.09-23.18 1.81-46.22.53-7.13 2.49-14.41a.71.71 0 011.2-.3q11.54 12.06 25.82 21.1 3.36 2.12 3.62 5.17 2.06 23.67 3.86 47.36c.58 7.62 2.31 13.36 4.43 20.82q.47 1.66-.96 2.79-.39.31-.88.3z M438.7 444.36c-2.09-4.03-.13-6.83 3.63-8.81 10.22-5.36 16.79-11 24.23-18.07a1.71 1.71 0 012.89 1.12c.33 4.74-.81 14.39-5.53 17.22-4.68 2.82-18.74 10.02-24.39 9.14q-.57-.09-.83-.6z M457.39 466.73c-3.72-1.02-13.2-10.29-16.5-14.49a.52.52 0 01.24-.81q10.94-3.75 21.31-9c3.96-2.01 6.3-5.98 8.57-9.58q.38-.59.55.09c.82 3.33 1.54 6.17.38 9.58-2.55 7.44-7.62 18.79-13.66 24.01a.96.96 0 01-.89.2z M428.43 487.22c-1.01-1.79-.82-4.55-.71-6.72q.78-15.08.48-30.27-.01-.59.55-.4 1.72.59 3.02 1.64 11.58 9.37 18.82 16.95c3.86 4.05-16.2 17.42-19.56 19.48a1.87 1.86 59.6 01-2.6-.68z M470.76 456.28a.25.25 0 01.44.13q2.03 19.67-9.8 35.22-.37.48-.6-.08c-1.37-3.29-5.86-16.13-3.51-18.91q6.3-7.47 13.47-16.36z M452.27 478.5c1.13.49 4.28 12.47 4.78 14.38q.14.5-.23.88-1.29 1.35-2.65 2.41-10.44 8.12-21.76 14.97-1.49.9-2.91 1.33a.81.81 0 01-1.05-.71q-.73-8.62.67-17.15.08-.47.44-.8c1.74-1.6 21.96-15.73 22.34-15.51a.58.03 31 00.37.2z M428.22 519.14q.11-.36.43-.56 15.3-9.66 28.83-21.69a.43.42-22.6 01.71.29c.51 8.26 2.25 18.67-4.46 25.4q-11.8 11.84-25.03 22.09-.43.34-.49-.2c-.75-6.82-1.97-18.92.01-25.33z M456.54 524.55a.04.04 0 01.07.02q1.52 13.67.41 27.4-.04.47-.28.88c-4.97 8.3-18.23 19.62-27.88 22.63q-.57.17-.58-.43-.05-10.31-.27-20.53-.1-4.8 2.63-7.09c8.54-7.13 18.56-14.62 25.9-22.88z M418.89 657.11q-1.12-1.67-.43-3.63 3.27-9.38 4.04-18.23 1.97-22.81 3.58-45.65c.16-2.32.72-6.41 2.84-7.71q14.97-9.23 27.16-21.93.41-.42.71.08 1.29 2.15 1.53 4.2 3.23 27.74 3.13 56.8a1.3 1.28-24.5 01-.33.86q-12.74 13.93-25.55 27.75c-4.8 5.17-9.09 7.87-15.73 7.96q-.61.01-.95-.5z M285.01 307.01a.89.89 0 01-.11-1.64q19.44-9.61 35.65-24.8 1.68-1.57 3.31-.31.4.32.45.82 1.25 12.61-1.57 25.41c-.74 3.32-2.55 4.23-5.9 4.48q-16.02 1.24-31.83-3.96z M414 311.19c-5.24-.12-7.81-.64-8.9-6.27q-2.33-12.09-1.17-23.94.06-.61.61-.89 1.66-.85 3.65.99 16.12 14.87 33.97 23.63 3.65 1.79-.27 2.89-13.88 3.91-27.89 3.59z M362.65 290.52q-1.14-1.37-1.86-3.41-5.33-15.15-12.14-29.75c-2.37-5.06-1.07-9.07-7.92-10.99q-1.01-.28.02-.47c5.98-1.08 15.25.91 21.33 2q2.37.42 4.81-.09 10.09-2.13 20.45-2.12a.37.37 0 01.08.73c-6.34 1.46-5.45 5.64-7.57 10.21q-6.1 13.1-11 26.69-1.3 3.62-2.9 6.81a1.99 1.99 0 01-3.3.39z M354.01 315.07q-3.49-3.65-5.9-8.23c-6.46-12.3-11.03-25.42-16.12-38.77-2.92-7.66-1.98-19.44-1.61-27.6q.03-.58.47-.21c9.06 7.39 11.33 17.46 15.67 27.62 5.4 12.61 15.4 33.31 9.11 46.92a1 .99 35.5 01-1.62.27z M345.77 316c-4.12-1.96-12.78-6.76-15.07-11.38-4.29-8.65-2.69-16.02-2.28-25.25a1 1 0 011.95-.28c4.29 12.42 10.5 24.4 15.71 36.61q.23.55-.31.3z M372.75 314.71c-5.78-9.67 1.71-31.17 6.17-40.68 5.95-12.68 8.21-24.68 18.35-33.9a.49.49 0 01.82.35c.28 8.68.84 19.39-1.97 27.72-5.26 15.58-11.39 33.46-21.42 46.62a1.18 1.18 0 01-1.95-.11z M398.01 278.49a.5.49 35.5 01.87-.14c2.01 2.7 1.62 11.6 1.61 15.13-.04 12.42-8.2 17.45-17.9 22.58a.35.35 0 01-.48-.46c5.51-12.02 11.85-24.46 15.9-37.11z M127.23 683.05c-4.07-2.12 1.27-27.07 2.25-31.57 4.98-23.03 9.17-46.17 13.91-69.25q1.53-7.47 2.13-15.13c.93-12.09.81-22.15 6.23-31.59 7.1-12.33 13.54-29.16 26.1-36.73a1.98 1.97 62.7 012.84.91c1.92 4.48 1.93 8.28 2.06 14.15.44 19.77-1.3 41.04-8.72 59.67-11 27.62-22.22 55.21-32.62 82.91-4.04 10.76-7.56 20.66-12.82 26.39q-.59.65-1.36.24z M201.5 527.4a.84.84 0 01.67.65c3.98 17.15-2.93 39.36-10.95 54.41-4.6 8.63-13.06 20.43-18.21 31.33q-13.21 27.92-24.58 56.64-2.51 6.35-6.61 11.02a1.43 1.43 0 01-2.5-.81q-.36-3.78.84-7.17 10.31-29.18 21.57-57.99c6.32-16.18 14.55-31.65 20.66-47.87 3.69-9.82 5.36-22.36 7.32-30.62 1.49-6.27 4.19-11.06 11.79-9.59z M207.33 540.4a.6.59-63.1 011.03-.34l5.38 6.02q.4.45.33 1.06-.52 4.1-1.29 5.84-6.91 15.65-13.69 31.35c-5.41 12.53-16.33 28.4-23.51 44.89-8.3 19.08-16.03 39.32-26.75 57.16a.36.36 0 01-.62 0l-.19-.32q-.17-.28-.06-.59 10.08-29.91 23.05-58.65 2.9-6.42 5.47-11.21c4.62-8.59 10.86-16.17 14.62-23.02q13.23-24.13 16.23-52.19z M600.08 683.04c-5-4.14-8.97-15.46-11.29-21.56-5.82-15.25-11.38-30.55-17.58-45.7q-9.15-22.39-18.02-44.89c-5.58-14.19-7.32-31.42-7.99-46.57-.29-6.44-.68-19.43 2.67-25.02a1.71 1.71 0 012.25-.63c6.72 3.52 11.29 9.96 14.87 16.5q6.25 11.38 12.68 22.66c1.97 3.45 2.93 7.66 3.41 12.06 1.16 10.6 1.55 21.29 3.66 31.65 3.93 19.29 7.38 38.63 11.47 57.92 1.5 7.07 9.3 39.08 5.12 43.5a.91.91 0 01-1.25.08z M586.58 681.46q-4.35-4.47-6.75-10.61-11.35-28.91-24.59-57.01c-5.72-12.13-14.32-22.86-19.97-35.1-7.1-15.36-12.9-33.32-9.27-50.31a1.44 1.43-87.1 011.23-1.12c7.47-.88 9.29 2.88 11.02 9.2 3.39 12.42 4.76 25.91 9.75 36.7 15.55 33.65 27.61 64.94 39.31 98.42 1.13 3.24 2.05 5.47 1.62 9.04a1.38 1.37 26.3 01-2.35.79z M579.58 686.43q-3.92-5.77-6.87-12.13-8.05-17.34-19.75-44.5-2.68-6.24-6.46-13.62c-5.14-10.05-13.15-22.36-17.34-31.85q-9.55-21.68-13.66-31.36-1.09-2.58-1.33-5.87-.04-.61.37-1.07l5.24-5.85a.69.69 0 011.2.4q2.74 27.05 15.49 50.75 1.7 3.17 8.26 12.86 7.02 10.39 12.18 21.88 8.71 19.41 20.19 50.1 2.22 5.92 3.13 9.98a.36.36 0 01-.65.28z M100.98 745.85c-9.03-6.62-15.78-13.18-13.3-24.59 2.67-12.29 15.01-20.6 25.37-26.21 7.76-4.21 18.22-1.68 26.15.97 7.14 2.39 11.11 6.16 11.1 13.86q-.04 18.51-4.75 36.37c-5.47 20.76-34.48 6.99-44.57-.4z M53.81 746.32a.91.91 0 01-.74-.95c.14-2.49-.23-6.34 2.25-7.8 4.66-2.71 11.37-5.53 14.15-10.3q6.32-10.86 16.56-20.3 1.27-1.17.64.44c-1.45 3.73-2.86 7.21-3.87 11.59-2.76 11.9-14.62 30-28.99 27.32z M87.21 745.05c1.44.46 8.14 2.66 8.61 4.55 1.26 5.12-4.42 8.54-7 12.25-7.73 11.1-15.12 23.38-24.25 33.28a1.22 1.22 0 01-2.11-.86c.11-3.93.38-7.1 2.43-10.65q10.27-17.71 19.31-36.11.32-.65 2.13-2.27.38-.35.88-.19z M108.11 758.12a2.16 2.16 0 011.07 2.87q-10.49 22.55-19.92 45.81c-1.45 3.56-4.37 5.15-7.82 6.04a1.35 1.34-8.1 01-1.69-1.26c-.11-3.05.37-5.87 1.58-8.9q8.1-20.28 15.15-40.96c.41-1.2.62-3.33 1.69-4.85a1.21 1.21 0 01.91-.49q4.72-.21 9.03 1.74z M134.09 799.9q-1.16-1.7-1.41-3.73-2.1-17.07-1.18-34.29.03-.6.61-.75l6.93-1.85q.68-.19.65.52-.51 10.9-.85 21.71c-.28 8.58.1 12.65-4.17 18.4a.36.36 0 01-.58-.01z M108.13 814.65a1.48 1.48 0 01-1.62-1.47c-.02-2.83-.14-5.66.32-8.53q2.9-17.79 5.4-35.65.53-3.84 1.58-7.56a.66.66 0 01.76-.48l7.26 1.24a.97.97 0 01.78 1.14q-4.76 23.96-9.1 46.26-.9 4.64-5.38 5.05z M591.31 755.99c-8.06-2.93-8.66-9.76-10.28-17.06q-3.22-14.42-3.1-29.3.04-4.06 1.46-6.55c4.34-7.57 18.16-9.91 25.63-10.35 8.75-.51 18.37 6.96 24.99 12.27q8.92 7.17 10.74 17.52c2.45 13.89-12.11 23.41-22.7 29.04-6.95 3.69-18.63 7.39-26.74 4.43z M641.97 706.78q10.85 9.65 17.61 21.91c1.63 2.97 9.74 6.76 12.87 8.59 2.9 1.7 3.03 4.81 2.55 8.5q-.06.42-.48.49c-8.16 1.32-11.99-1.93-17.72-7.23-10.35-9.58-10.5-20.33-15.33-31.9q-.54-1.29.5-.36z M638 760.07c-2.54-3.42-7.52-6.03-5.44-11.11q.18-.44.61-.63l7.41-3.3q1.29-.58 2.05.62 3.33 5.23 5.69 10.04 6.84 13.94 14.71 27.33c1.35 2.29 4.28 10.16 2.25 12.11a1.22 1.22 0 01-1.77-.08c-9.43-10.98-16.85-23.36-25.51-34.98z M647.83 812.68c-4 .24-7.71-2.87-9.11-6.38q-9.28-23.27-19.74-45.33a2.05 2.05 0 01.92-2.71q4.5-2.28 9.62-1.7a1.09 1.07 83.8 01.89.73q7.5 23.06 16.57 45.5 1.8 4.46 1.5 9.24a.7.7 0 01-.65.65z M596.17 761.18a.84.84 0 01.62.81c-.01 4.86.95 35.3-2.71 37.67q-.49.32-.82-.17-3.41-5.21-3.51-8.49-.45-15.62-1.16-31.23-.03-.72.66-.52l6.92 1.93z M621.09 814.28c-4.35 1.91-5.92-3.77-6.5-6.56q-4.52-21.91-8.88-43.95a1.41 1.41 0 011.14-1.66l6.8-1.18a.92.92 0 011.06.76q2.79 16.32 5.09 32.91c.85 6.17 2.2 12.25 1.8 18.95q-.03.52-.51.73z M297.69 1008.37c-7.27 7.29-16.34 3.42-19.64-5.18q-6.18-16.11-9.57-30.68c-1.99-8.6-2.24-19.68 9.72-19.91q13.12-.24 26.05 2.15 1.71.32 3.29 1.02a1.17 1.15 4.2 01.63.72c3.17 10.27 2.5 23.36.05 33.69q-2.37 10.01-10.53 18.19z M288.03 1059.54c-6.99-5.81 13.75-46.43 17.3-53.91q7.3-15.38 10.9-32.01c.74-3.42 2-6.31 4.18-8.64a1.36 1.35 54.7 012.23.39c3.97 9.09 1.66 13.86-1.67 24.65q-10.23 33.19-27.2 63.57-1.8 3.23-4.2 5.84a1.13 1.12-49 01-1.54.11z M430.44 1008.31c-12.92-12.62-14.34-33.49-10.92-50.31.31-1.53 1.09-2.53 2.73-2.86q11.44-2.25 23.08-2.59c14.13-.42 17.31 5.67 14.54 18.63q-3.13 14.69-9.12 30.37c-3.45 9.03-11.63 15.25-20.31 6.76z M438.96 1059.52q-2.25-1.89-3.8-4.64-20.15-35.92-31.06-75.66-2.11-7.68 1.95-14.16a1.16 1.16 0 011.91-.08c2.26 3.06 3.4 5.4 4.26 9.37 3.98 18.54 10.94 32.53 20.07 51.09 3.51 7.14 11.38 26.16 8.5 33.61a1.16 1.16 0 01-1.83.47z M263.52 973.59a.6.6 0 011.09-.14q1.38 2.22 1.83 5.06c7.87 49.97 18.01 99.59 25 149.68q4.63 33.19 4.31 67.55-.04 3.45-2.15 5.76-.4.44-.75-.03-1.89-2.58-3.08-5.51c-11.63-28.6-20.46-58.12-24.26-88.68q-4.96-39.97-5.72-69.53c-.13-5.27-.17-12.59.35-18.98q1.7-20.77 2.52-41.6c.04-1.16.52-2.43.86-3.58z M463.39 973.68a.7.7 0 011.25-.1c.27.46.64 1.34.68 1.93q1.26 20.88 2.53 41.76.66 10.82.39 19.98-1.23 40.77-7.51 82.25c-3.91 25.87-12.19 51.55-21.96 75.76q-1.13 2.79-3.27 6.13-.29.44-.71.12c-2.68-2.06-2.32-6.7-2.29-10.32.26-31.03 2.71-55.52 8.76-91.4q9.27-55.06 18.94-110.05c.8-4.5.99-10.52 3.19-16.06z M291.88 1208.11c5.48-1.03 11.85 5.55 13.38 10.37q2.45 7.74 1.47 16.83-.09.83-.45.08c-4.31-9.05-8-16.99-15.39-23.88a1.98 1.98 0 01.99-3.4z M275.88 1270.94c-4.41-3.87-7.4-7.17-4.91-13.37q4.78-11.92 5.49-21.32.62-8.27 6.22-12.84c9-7.33 20.8 15 23.1 22.1 2.55 7.91 4.83 16.36 4.49 24.5-.31 7.14-2.02 17.4-6.49 23.1q-.3.38-.53-.05c-5.67-10.74-18.6-14.41-27.37-22.12z M430.92 1209.12c2.24-1.35 10.54-2.02 6.02 2.65q-9.99 10.32-14.82 23.8a.28.28 0 01-.55-.08c-.52-10.27-.48-20.45 9.35-26.37z M445.01 1223.26c8.45 6.56 6.46 16.66 9.35 25.59q1.76 5.43 3.47 10.88c3.84 12.26-27.75 21.49-32.21 32.42q-1.02 2.51-2.17.05c-6.91-14.82-6.79-29.36-1.78-44.58q2.82-8.57 8.02-16.04c3.02-4.35 9.61-12.76 15.32-8.32z M264.5 1334.5c-3.98-.34-18.59-4.25-19.04-9.44a1.4 1.4 0 01.27-.94c9.66-13.03 20.9-25.49 28.65-39.78q.25-.47.78-.37 9.76 1.78 17.73 7.65a1.19 1.18 43 01.07 1.86c-1.32 1.11-1.65 2.62-1.06 4.35 2.96 8.57-.92 16.55-4.81 25.34-1.79 4.06-1.76 8.99-2.81 13.62a1.56 1.56 0 01-1.99 1.14q-8.36-2.64-17.79-3.43z M291.87 1340.12c-2.25-2.64-2.07-5.93-.78-9.35q3.34-8.88 4.02-18.35.43-6.02 1.25-8.74 1.32-4.37 3.45-8.22a.66.65 53.7 011.21.19q1.97 9.26 6.28 17.3c2.59 4.85-.82 11.49-2.92 16.14a1.81 1.78-35.8 00-.16.94q.42 4.3-1.9 7.94-.22.33-.61.43l-8.79 2.06a1.06 1.06 0 01-1.05-.34z M444.66 1337.65q-1.08-1.3-1.28-3.09c-.52-4.48-.73-8.39-2.77-12.64-3.51-7.31-7.06-16.37-4.43-23.19.77-1.99.92-3.79-.76-5.13a1.29 1.28 46.4 01.04-2.04q7.96-5.76 17.59-7.64.46-.1.69.32c7.25 13.1 17.21 24.83 26.45 36.56q1.11 1.41 2.51 3.8a1.17 1.14-51 01.09.95c-1.75 5.01-12.93 7.89-17.77 8.55q-9.87 1.36-19.54 3.82a.82.8-26.2 01-.82-.27z M426.94 1338.55c-2.01-.34-2.96-5.48-3-7.12-.15-6.02-6.29-11.65-3.12-17.89q4.35-8.53 6.34-17.75a.78.78 0 011.47-.17c2.12 4.52 4.18 9.08 4.35 14.33q.35 10.43 3.97 20.24c1.19 3.22 1.52 5.83.39 8.78a2.32 2.31 19.3 01-2.87 1.38q-3.44-1.09-7.53-1.8z M 418.91 167.68 c 3.92 -1.77 6.58 0.47 7.06 4.32 c 1.48 11.93 -4.92 26.67 -11.75 36.45 c -2.21 3.17 -3.86 0.17 -4.74 -1.76 a 0.38 0.38 0 0 0 -0.73 0.16 c 0.02 8.31 1.01 17.01 -3.36 24.53 c -0.167 0.293 -4.39 4.62 -10.799 9.508 c -23.591 18.112 -41.591 16.112 -61.446 -0.797 c -4.736 -3.649 -5.925 -5.041 -8.805 -7.621 c -5.66 -5.07 -5.28 -17.38 -4.47 -24.92 c 0.05 -0.51 -0.468 -0.892 -0.933 -0.687 a 0.653 0.653 0 0 0 -0.357 0.397 c -0.57 1.69 -2.24 4.05 -4.07 1.48 c -6.2 -8.71 -16.02 -28.53 -11.19 -38.98 c 1.68 -3.627 3.733 -3.91 6.16 -0.85 a 182.853 182.853 0 0 1 3.78 23.29 a 1.02 1.02 0 0 0 1.56 0.77 c 2.79 -1.75 2.61 -18.93 2.63 -24.22 c 0.02 -4.53 1.12 -8.94 3.8 -13.1 c 4.36 -6.76 4.86 -11.51 5.57 -19.82 c 0.47 -5.53 4.34 -8.12 9.77 -8.21 c 6.39 -0.12 12.69 -0.07 19 -0.93 c 4.02 -0.55 7.4 -1.43 11.53 -0.75 c 6.7 1.1 13.44 1.64 20.22 1.62 c 4.607 -0.013 7.523 0.227 8.75 0.72 c 5.96 2.37 5.56 9.73 6.11 15.22 c 0.44 4.34 2.097 8.447 4.97 12.32 c 6.57 8.88 2.19 25.6 5.64 36.36 a 1.14 1.14 0 0 0 2.22 -0.23 c 0.887 -8.36 2.18 -16.45 3.88 -24.27 z z z z M418.91 167.68q-2.55 11.73-3.88 24.27a1.14 1.14 0 01-2.22.23c-3.45-10.76.93-27.48-5.64-36.36q-4.31-5.81-4.97-12.32c-.55-5.49-.15-12.85-6.11-15.22q-1.84-.74-8.75-.72-10.17.03-20.22-1.62c-4.13-.68-7.51.2-11.53.75-6.31.86-12.61.81-19 .93-5.43.09-9.3 2.68-9.77 8.21-.71 8.31-1.21 13.06-5.57 19.82-2.68 4.16-3.78 8.57-3.8 13.1-.02 5.29.16 22.47-2.63 24.22a1.02 1.02 0 01-1.56-.77q-1.14-11.78-3.78-23.29-1.48-6.99-1.9-9.7c-2.49-15.94.13-40.13 13.53-51.15 9.39-7.72 28.53-11.63 40.37-11.51 4.2.05 8.74-.3 12.68.22 13.82 1.82 31.67 5.83 39.42 18.92 9.01 15.21 9.88 35.14 5.33 51.99z"/>
+<path id="m-front-Chest" d="M272.91 422.84c-18.95-17.19-22-57-12.64-78.79 5.57-12.99 26.54-24.37 39.97-25.87q20.36-2.26 37.02.75c9.74 1.76 16.13 15.64 18.41 25.04 3.99 16.48 3.23 31.38 1.67 48.06q-1.35 14.35-2.05 16.89c-6.52 23.5-38.08 29.23-58.28 24.53-9.12-2.12-17.24-4.38-24.1-10.61z M416.04 435c-15.12.11-34.46-6.78-41.37-21.48q-1.88-3.99-2.84-12.18c-2.89-24.41-5.9-53.65 8.44-74.79 4.26-6.26 10.49-7.93 18.36-8.56q11.66-.92 23.32-.35c10.58.53 18.02 2.74 26.62 7.87 12.81 7.65 19.73 14.52 22.67 29.75 4.94 25.57.24 64.14-28.21 74.97q-12.26 4.67-26.99 4.77z"/>
+<path id="m-front-Shoulders" d="M274.06 311.69q3.94 2.77 4.33 8.14.04.48-.38.73c-9.98 5.88-24.35 7.45-28.82 19.75-2.31 6.36-.97 17.35-1.43 23.68q-.55 7.51-5.73 14.07-10.37 13.11-13.81 16.67c-3.41 3.53-6.81 1.76-10.69-.47-15.42-8.87-24.95-25.45-22.52-43.22 2.05-14.92 12.71-25.79 24.06-35.02 16.99-13.82 35.58-17.99 54.99-4.33z M450.39 320.75q-.95-.52-.7-1.58c1.57-6.61 5.8-9.1 12.14-11.9 24.99-11.03 43.76 3.33 60.17 20.74 20.73 21.99 11.81 56.44-14.82 68.19-4.41 1.94-6.79-1.03-9.81-4.51-5.81-6.7-13.46-14.12-15.99-22.8-3.93-13.43 4.32-27.54-9.64-37.62q-8.22-5.93-17.99-9.08-1.84-.59-3.36-1.44z"/>
+<path id="m-front-Biceps" d="M189.52 492.51c-2.43.62-7.38.57-7.51-3.08-.56-16.01-.42-35.49 5.11-50.26 3.19-8.54 13.89-30.22 23.27-32.72 10.08-2.68 12.68 16.59 12.6 22.8-.22 15.98-7.51 34.79-15.05 48.71-4.29 7.94-9.95 12.38-18.42 14.55z M526.69 486.31c-9.9-8.61-17.75-33.21-20.65-47.73-1.41-7.06-1.34-29.61 8.58-32.16 10.33-2.66 23.81 25.34 26.6 32.91q2.6 7.04 3.6 16.13 1.62 14.66 1.66 32.28c.03 11.04-16.45 1.48-19.79-1.43z"/>
+<path id="m-front-Triceps" d="M206.2 514.2c-5.41-.67-6.55-7.29-4.69-11.42 11.08-24.55 22.84-50.62 30.54-75.51 1.37-4.41 3.08-8.59 3.95-12.45q2.94-13.12 5.79-26.26.42-1.98 1.82-3.39a.52.52 0 01.81.1q1.04 1.69 1.94 4.56 4.63 14.65 5.15 24.92c.57 11.36-5.11 24.55-8.65 35.5q-7.69 23.78-20.25 45.39c-2.45 4.23-11.51 19.18-16.41 18.56z M517.69 512.06c-20.07-22.12-28.95-51.73-38.01-79.03-3.27-9.87-3.58-19.18-1.34-29.38 1.29-5.88 2.49-13.03 5.61-18.52q.32-.57.72-.06 1.35 1.67 1.79 3.69c2.67 12.33 5.14 24.49 9.07 36.52 8.25 25.28 18.58 49.8 31.1 77.2q1.42 3.1 1.05 5.33c-.81 4.89-5.46 9.25-9.99 4.25z"/>
+<path id="m-front-Quads" d="M292.42 935.6q-.95-.52-1.57-1.4-4.1-5.79-7-13.53-7.8-20.79-13.3-42.33c-9.06-35.53-19.33-71.36-25.03-107.59-5.33-33.86 4-74.19 20.7-103.37q.35-.62.53.07c14.44 55.57 39.03 107.94 41.45 165.34 1.11 26.34.66 52.96-3.6 79.03-.63 3.83-4.73 27.81-12.18 23.78z M275.11 942.93q-2.42-2.18-3.57-5.24c-3.98-10.61-7.68-21.02-12.81-31.32-7.85-15.76-10.77-34.56-13.2-51.46-2.11-14.63-2.31-31.47-3.93-47.18-.22-2.16-1.04-12.78.46-13.79q1.36-.92 2.08.55c1.5 3.08 3.12 6.12 3.66 9.58q8.21 52.38 26.36 102.15c2.87 7.87 9.98 30.5 1.85 36.74a.71.7-42.5 01-.9-.03z M322.69 945.72c-3.73 6.14-10.77-2.43-12.6-5.6-3.16-5.47-2.62-14.93-1.78-20.81 4.03-28.09 5.6-52.81 3.48-80.78q-.06-.79.28-.08 15.77 32.83 14.26 68.9c-.4 9.54-2.94 22.48-2.91 34.13q.01 3.02-.73 4.24z M437.82 933.52c-8.9 14.18-15.15-26.74-15.46-29.25q-5.26-43.04-1.19-86.08c4.9-51.8 26.91-99.32 40.38-150.92q.18-.66.5-.06c17.25 31.67 25.39 68.28 20.54 104.36q-2.29 17.02-8.71 42.76-7.56 30.25-15.2 60.47-6.13 24.25-15.06 47.61-1.83 4.79-5.8 11.11z M451.79 942.6c-9.95-10.01 4.97-42.91 8.94-55.41q12.55-39.53 19.27-80.47c.49-2.97 2.64-12.34 5.41-13.28a.83.83 0 011.09.64q.74 4 .45 7.92c-1.99 26.52-3.37 58.99-11.01 87.73q-2.53 9.5-7.46 18.8c-4.38 8.24-6.97 16.72-10.08 25.27q-1.66 4.54-4.55 8.63a1.35 1.35 0 01-2.06.17z M406.69 946.81c-3.24-2.77-1.48-10.64-2.01-14.71q-2.23-17.18-2.57-22.16c-1.75-25.07 3.61-49.11 13.98-71.92q.23-.51.2.05c-1.2 19.15-1.28 38.18.83 57.38q1.68 15.4 3.39 30.8c.43 3.92-.31 9.71-2.09 13.33-1.62 3.28-7.58 10.77-11.73 7.23z"/>
+<path id="m-front-Hamstrings" d="M280.26 647.4c11.65 10.74 22.18 21.04 31.02 34.3 15.82 23.72 27.55 49.72 34.01 77.58 1.34 5.79-6.14 20.34-12.62 20.22q-.52-.01-.72-.49-.67-1.59-1.21-3.13c-14.68-41.71-27.96-79.71-46.87-117.01-1.9-3.74-3.05-7.33-4.06-11.2a.27.27 0 01.45-.27z M331.64 898.32q-.17.57-.23-.02c-2.23-25.01-8.47-50.09-14.25-74.53q-19.4-82.1-42.46-163.69-.58-2.08.33-.13c19.88 42.53 38.94 86.51 51.64 132.07 9.49 34.06 15.59 71.67 4.97 106.3z M334.46 789.17c1.56-2.63 14.39-20.38 16.2-20.37a1.71 1.7-89.2 011.7 1.76q-1.12 34.88-7.4 68.95c-.38 2.06-1.41 4.27-2.16 6.23q-.24.62-.34-.04-3.68-25.45-8.44-50.7c-.34-1.79-.63-4 .44-5.83z M395.47 779.4c-5.7 1.33-11.34-11.87-12.46-15.86q-.61-2.18-.02-4.65 10.17-42.64 35.06-78.81c9.47-13.77 18.83-22.36 29.85-32.56q.55-.5.4.22-1.12 5.7-3.73 10.83c-19.44 38.38-33.3 79.2-47.77 119.65a1.84 1.83-86.4 01-1.33 1.18z M453.65 658.99q.67-1.43.23.09-26.73 93.75-48.63 189.74c-1.98 8.7-3.66 17.9-5.44 26.84q-2.19 11.05-2.78 22.43a.15.15 0 01-.3.04c-8.18-24.48-6.74-51.98-1.87-76.86 11.07-56.49 34.44-110.42 58.79-162.28z M377.91 768.67c1.49.84 1.76 1.49 2.66 2.66q6.16 8.04 12.23 16.13c1.88 2.52 1.97 4.18 1.38 7.45q-4.57 25.23-8.43 50.57-.11.71-.4.05-1.89-4.29-2.54-8.09-5.57-32.28-6.98-65.01-.09-2 .81-3.44a.95.94 30.8 011.27-.32z"/>
+<path id="m-front-Calves" d="M252.09 1032.57c.24-3.71 2.14-22.17 4.63-24.18a1.03 1.02-17.9 011.67.85c-.45 7.89-1.27 16-1.49 23.45q-.57 18.93-.66 37.88-.02 3.63.34 6.85c2.08 18.76 5.56 37.32 9.3 55.8 3.82 18.84 9.13 37.64 13.11 56.63q2.44 11.68 2.08 17.95c-.32 5.7-3.08 20.49-8.51 23.92a.62.62 0 01-.84-.16q-1.2-1.65-.95-3.55c.92-7.26 1.45-14.15-.3-21.52q-8.25-34.74-13.62-59.06c-1.86-8.44-3.17-17.18-3.93-26.3q-3.69-44.24-.83-88.56z M315.01 1025.17a.16.16 0 01.32.02c4.06 25.75 8.98 52.72 8.71 77.81q-.13 12.06-5.74 26.31c-7.2 18.3-8.93 38.57-15.95 56.93q-.18.48-.21-.03c-1.87-34.47-5.67-65.91-8.56-103.28q-.97-12.49 4.44-23.14 7.47-14.69 15.14-29.29c.81-1.55 1.35-3.62 1.85-5.33z M455.5 1231.67c-7.13-5.81-9.23-24.34-8.2-31.86 1.41-10.32 4.63-23.14 7.98-36.33q9.54-37.46 15.15-75.74c2.86-19.5 1.53-40.15.75-59.8-.22-5.67-.98-12.51-1.23-18.75a.97.97 0 011.87-.4c.35.86.92 1.76 1.12 2.68q2.96 14.31 3.31 20.53 2.37 43.28-.49 84.75-1.21 17.42-5.43 35.77-6.33 27.51-12.84 54.98-2.01 8.49-.11 18.36c.36 1.9.11 3.95-.68 5.55a.79.79 0 01-1.2.26z M412.77 1025.44a.14.14 0 01.27-.04c4.88 11.62 10.93 22.01 17.28 34.78 4.07 8.19 4.71 14.41 4.1 24.25-2.13 34.3-6.27 68.85-8.45 101.59q-.05.69-.31.05-1.48-3.67-2.28-6.75c-4.34-16.75-8.78-38.38-16.39-57.57q-1.4-3.55-2.2-10.11c-1.78-14.73-.2-31.24 2.04-45.88q3.06-20.02 5.94-40.32z"/>
+<path id="m-front-Abs" d="M311.02 531.71a.23.23 0 01-.19-.21q-.39-10.47 1.9-20.76c1.26-5.69 7.66-9.9 13.1-12.9 9.09-5.01 18.93-11.15 28.56-14.92a1.24 1.21-42.6 01.94.03c3.28 1.52 4.78 3.87 4.82 7.68q.13 13.16-.15 26.31c-.08 3.85.78 8.39-.87 13.1q-.17.46-.59.72-2.65 1.65-4.29 1.82-21.06 2.22-43.23-.87z M321 577.76c-5.17-.33-8.71-.44-10-6.26q-3.2-14.44-.59-27.83.11-.53.64-.63c7.58-1.44 13.62-2.45 22.45-4.56q11.5-2.76 23.94-1.88c3.67.26 3.3 3.46 3.4 6.21q.46 12.55-.33 26.94-.25 4.41-1.81 8.08-.21.49-.73.6-1.39.28-3.22.29-16.89.14-33.75-.96z M347.73 429.25c7.46-3.61 10.5 6.27 10.99 11.52.48 5.06 3.46 30.61-2.78 32.93q-4.17 1.55-6.89 3.33-17.56 11.54-35.88 21.46a1.6 1.59-21.9 01-2.3-.98c-2.87-10.41-10.59-43.96 1.66-50.95 11.3-6.45 23.96-11.86 35.2-17.31z M350.35 712.81c-29.15-9.93-37.98-100.69-39.47-126.61a.99.99 0 01.33-.8c3.58-3.26 27.61-1.47 34.62-.93 4.41.34 15.27 1.31 15.26 7.53-.05 40.77.64 82.05-1.96 122.72a1.29 1.29 0 01-1.86 1.08c-2.3-1.14-4.12-2.04-6.92-2.99z M371.94 473.31c-5.46-2.59-2.97-24.26-2.77-29.56.25-6.8 2.41-18.63 12.64-13.8q16.26 7.67 32.34 15.72 6.18 3.1 7.13 10.05c.58 4.26 1.35 8.49 1.07 12.72q-.84 12.55-4.33 26.56-.54 2.16-1.1 3.44-.25.58-.81.31c-15.78-7.29-30.79-19.08-44.17-25.44z M382.57 533.27c-4.17-.18-9.56-.3-13.15-2.69q-.17-.11-.24-.31c-1.82-5.55-.86-11.17-.96-15.66-.18-8.4-.78-17.36.06-25.71.29-2.85 1.88-4.42 4.15-5.79q.42-.26.91-.19 1.71.25 3.21 1.03 12.48 6.44 24.75 13.26c4.96 2.75 12.21 7.02 13.72 12.41q2.93 10.56 2.39 21.49a.77.76-1.8 01-.67.71q-16.89 2.18-34.17 1.45z M373.75 578.69c-2.47 0-4.31.22-5-2.7-1.8-7.7-3.05-34.29-.19-38.81q.27-.43.77-.47 13.14-1.24 25.77 1.83c8.41 2.04 14.51 3.01 21.85 4.36a1.29 1.28.6 011.05 1.07q2.16 14.12-.73 28.07c-1.08 5.24-5.22 5.26-10.36 5.63q-14.26 1.04-33.16 1.02z M416.32 584.73q1.14.41 1.07 1.62c-1.62 26.44-9.96 116.68-40.43 126.74-2.27.75-4.15 2.12-6.35 2.73q-1.18.33-1.3-.89-.86-9.2-1.06-17.75c-.83-35.67-.91-71.2-1.01-106.88q0-.5.31-.89c4.95-6.46 41.69-7.25 48.77-4.68z"/>
+<path id="m-back" d="M1022.74 290.63a.62.61 25.9 01-.36-1.03q1.71-1.83 4.11-3.11c8.19-4.35 19.4-8.3 23.38-17.48q8.48-19.57 8.22-40.85-.05-4.38.57-5.76c1.98-4.38 9.65-3.66 13.85-2.91 4.3.76 4.71 3.25 4.68 7.3q-.2 24.11-.88 48.2c-.12 4.25 1.6 15.84-4.88 16.32-14.57 1.08-32.6 1.81-48.69-.68z M1095.75 291.46c-4.3-.25-4.9-3.99-4.95-7.71q-.46-29.47-1-58.94c-.13-7.39 11.74-6.23 15.99-4.85 4.2 1.36 3.01 6.89 2.88 10.79-.28 8.88 5.15 41.1 15.32 46.78q8.6 4.81 17.27 9.51 1.97 1.07 3.26 2.36a.8.79 63.6 01-.45 1.35c-16.12 2.17-33.78 1.56-48.32.71z M1071.06 308.94c5.6 4.92 6.96 17.83 7.43 24.88q1.5 22.3.93 44.68-1.2 46.76-5.66 94a.57.56 3.7 01-.59.51q-.68-.03-.94-1.01-4.29-15.9-9.79-25.19c-10.24-17.31-18.8-31.84-25.59-49.4-10.19-26.38-15.6-54.28-26.46-80.58q-3.07-7.43-7.61-14.07-.3-.43.2-.6 12.47-4.28 25.48-4.85c5.54-.25 12.15.86 18.32 1.41 9.7.87 16.77 3.6 24.28 10.22z M1163.98 302.12a.43.43 0 01.22.65q-7.08 10.77-11.41 23.37c-10.53 30.61-17.8 62.94-31.3 91.07-5.11 10.64-15.17 25.22-20.12 36.26q-4.08 9.08-6.59 18.83a.77.77 0 01-1.51-.12q-4.27-45.15-5.52-90.99c-.56-20.28-.74-39.92 2.75-60.43 1.04-6.13 2.77-9.98 7.85-13.85 9.8-7.48 18.02-7.73 30.1-9.11 12.02-1.39 23.92.4 35.53 4.32z M986.76 627.1c-3.13-13.13-7.31-49.77 7.27-58.07 2.4-1.37 4.8-.82 6.7 1.29 6.15 6.8 16.22 18.56 18.77 28.15a1.35 1.3 52.6 01-.11.98c-2.51 4.53-9.96 8.09-15.83 11.36q-5.47 3.06-11.33 10.52c-1.23 1.56-2.6 4.3-4.5 6.06a.59.58-28.2 01-.97-.29z M1023.15 607.96a2.06 2.04-74.3 01-.94-1.69c-.17-10.98 5.04-24.58 8.79-34.9q15.61-42.83 36-83.59a1.11 1.1-62.5 011.51-.48c1.25.66 3.21 12.98 3.46 15.08q6.94 59.25 2.82 116.88-.62 8.66-3.1 19.37-.13.53-.59.24l-47.95-30.91z M1090.76 581.75q.62-5.16 0-10.27.22-29.79 3.05-59.5 1.1-11.58 3.91-22.88.31-1.27.44-1.43 1.08-1.43 1.88.17 23.38 46.97 40.14 96.18c1.8 5.28 5.84 16.69 4.38 22.96a1.64 1.64 0 01-.71 1.01l-47.63 30.72q-1.12.72-1.34-.6-4.54-28-4.12-56.36z M1151.19 603.31q-5.39-3.38-2.19-9.05 8.03-14.22 17.88-24.62c3.49-3.69 9.04.89 10.97 3.99q2.92 4.66 3.8 10.14 3.5 21.77-1.21 43.02a.96.96 0 01-1.77.28c-6.92-11.85-16.03-16.56-27.48-23.76z M878.44 534.38a.15.15 0 01.18-.13c.47.12 6.68 15.77 7.07 17.22q6.66 24.73 5.52 50.29c-.4 8.9-3.45 17.35-6.64 25.55-7.94 20.38-17.41 41.88-29.59 60.09a1.04 1.02-54.2 01-1.49.25c-.34-.26.37-1.45.47-1.83q5.58-20.8 8.97-42.08 8.65-54.15 15.51-109.36z M893 518.93a.39.38 24.6 01.69-.25q5.97 7.83 13.11 15.27c8.08 8.4 1.41 28.73-5.88 37.12a1.05 1.05 0 01-1.63-.05c-6.09-7.93-5.41-18.74-4.97-28.44.36-8.12-.76-15.7-1.32-23.65z M869.06 547.19c2.16.36 1.67 6.21 1.57 7.8q-2.54 38.84-9.11 77.16c-3.04 17.71-8.47 41.3-22.09 54.09a.38.38 0 01-.62-.41c14.51-40.44 19-84.26 26.8-126.31q.9-4.88 1.48-10.82.18-1.81 1.97-1.51z M864.24 682.58q15.09-28.18 25.12-58.55c8.14-24.63 13.67-42.4 20.79-60.35q3.31-8.37 12.08-9.63c1.35-.2 3.68-.75 4.86.21q1.13.93.61 2.3-5.8 15.45-12.04 29.88c-5.79 13.39-14.92 28.68-20.32 40.14-6.12 13-28.07 59.18-31.64 56.64a.21.21 0 01.03-.36q.15-.07.34-.13.12-.04.17-.15z M1272.99 519.43c.27-.33.33-.75.75-1.05a.32.32 0 01.5.29c-.7 7.22-1.77 14.33-1.66 21.54.13 8.94 2.13 24-5.35 31.17q-.37.35-.73 0c-7.63-7.55-14.2-28.29-6.52-36.92q6.6-7.41 13.01-15.03z M1312.82 688.04c-4.78-6.01-7.2-10.8-11.76-19.56q-12.39-23.79-21.03-47.53c-4.86-13.36-5.22-26.17-3.83-40.19q1.13-11.5 2.69-19.53 2.72-13.98 9.59-26.79a.17.17 0 01.32.06q7.26 63.12 17.22 120.49 2.43 14.04 7.03 30.55c.22.79.74 1.33.36 2.4a.34.34 0 01-.59.1z M1296.52 558.51c-.22-2.94-1.44-10.25 2-12.04a.62.61-18.4 01.89.44q6.25 35.69 12.21 71.07c3.88 23 8.77 46.2 16.73 68.19a.29.29 0 01-.47.31c-11.67-10.67-18.09-31.15-20.89-45.98q-7.27-38.55-10.47-81.99z M1303.5 683.6c-2.89-.66-10.16-13.21-12.11-17.02-8.8-17.21-16.92-34.81-25.84-51.89-5.36-10.27-10.98-20.49-15.39-30.95q-5.86-13.86-11.07-27.8a1.63 1.62 79.5 011.5-2.2c13.02-.16 15.5 7.18 19.65 18.81q9.04 25.33 17.43 50.89 9.65 29.37 23.82 56.84.87 1.69 2.13 3.12.24.28-.12.2z M998.25 1320.52c-4.62.24-8.17-1.08-8.78-6.28-1.6-13.81-.75-28.85-2.16-42.41q-.39-3.74.24-7.03a.69.69 0 011.23-.28c2.35 3.15 4.22 5.75 5.14 9.66 1.54 6.57 1.91 22.57 9.97 24.09q13.33 2.5 15.93-10.47c.92-4.57 1-12.33 5.05-17.25q.42-.51.42.15c.11 14.39.4 30.86-3.08 44.54-.79 3.13-3.31 4.23-6.51 4.4q-8.73.45-17.45.88z M1149.5 1319.51c-6.93-.63-6.82-18.08-7.14-23.7q-.73-12.53-.59-25.09.01-.71.45-.15 2.74 3.49 3.29 7.17c1.67 11.25 3.21 25.34 19.7 19.99 4.87-1.58 7.03-18.57 7.89-23.21.79-4.2 2.74-7 5.28-10.13a.56.56 0 01.98.22c1.12 4.6.04 12.39-.37 17.26-.92 10.77-.32 21.48-1.52 32.37q-.7 6.23-7.01 6.18-12.13-.11-20.96-.91z M962.87 1327.38q-.62-.51-.05-1.07l1.99-1.99q.39-.39.93-.41 25.66-.82 51.26 1 1.34.1 4.43 1.47.46.2.69.64 1.84 3.5 2.87 7.23c2.32 8.38-6.63 7.24-12.23 6.68q-15.37-1.53-30.5-4.56c-8.21-1.65-13.33-3.95-19.39-8.99z M1154.35 1341.35c-12.48 1.36-13.27-3.88-8.67-13.37 1.82-3.76 12.72-3.65 16.39-3.77q19.44-.63 38.9-.44c2.41.02 3.31 1 4.61 2.76q.32.44-.09.79c-5.43 4.67-10.52 7.17-17.95 8.74q-16.46 3.47-33.19 5.29z M789.41 726.84c3.98-6.79 9.89-14.6 16.56-20.14a.31.31 0 01.48.35c-4.39 11.06-5.38 21.94-14.02 30.72-5.82 5.93-10.7 9.81-19.04 8.57q-.55-.08-.59-.63c-.24-3.07-.26-7.29 3.1-8.85 4.82-2.26 10.72-5.28 13.51-10.02z M807.27 745.31c17.61 3.49 2.75 13.52-.73 18.99q-10.05 15.82-21.86 30.37-1.56 1.92-2.52-.58a2.41 2.33-55.4 01-.16-.96q.2-5.26 2.75-9.71c6.94-12.09 13.12-24.52 19.72-36.79q.91-1.7 2.8-1.32z M819.3 744.82c-7.79-6.06-14.51-12.4-11.88-23.38 3.07-12.83 14.66-20.7 25.14-26.38 9.57-5.18 37.61-.75 37.6 13.68q-.01 16.24-3.67 31.99c-2.38 10.26-4.49 16.44-16.87 16.3-10.71-.13-21.93-5.7-30.32-12.21z M827.99 758.27a2.08 2.07 26.6 01.91 2.73q-10.47 22.03-19.66 45.04-2.25 5.63-8.23 6.74a1.45 1.44 84.3 01-1.7-1.4q-.1-4.29 1.51-8.31 7.3-18.34 13.86-36.96c.74-2.1 1.53-6.08 2.97-8.96q.26-.5.82-.57 5.05-.64 9.52 1.69z M841.68 762.32a.76.75-79.1 01.6.89q-4.51 23.14-9.28 45.87c-.73 3.49-2.09 5.73-5.85 5.43q-.52-.04-.61-.56-.74-4.54-.32-7.21 2.89-18.57 5.59-37.18.38-2.65 1.67-8.22.13-.54.68-.44l7.52 1.42z M854.75 799.53a.78.78 0 01-1.37-.02q-.91-1.75-1.15-4.29-1.62-16.58-1.2-33.25a.84.84 0 01.61-.78l7.09-1.93q.59-.16.56.45-.58 14.77-1.12 29.56c-.14 4.06-1.54 6.86-3.42 10.26z M1336.39 751.96c-8.72 4.49-29.38 10.28-33.61-3.6q-5.68-18.65-5.83-38.24c-.06-7.59 4.01-11.75 11.09-14.08 8.85-2.92 19.02-5.3 27.54-.35 8.74 5.09 18.39 11.28 22.45 21.01 3.05 7.3 3.34 13.66-1.78 20.01-5.21 6.47-12.49 11.45-19.86 15.25z M1374.32 737.5c-8.05-8.14-9.61-19.67-13.85-30.75a.22.22 0 01.35-.24q10.3 8.96 17.1 20.77c2.57 4.47 9.08 7.59 13.57 9.79 3.11 1.52 2.96 5.9 2.71 8.73q-.05.52-.57.59c-8.87 1.17-13.48-2.98-19.31-8.89z M1383.76 795.45c-.59-.21-.96-.17-1.39-.68-8.84-10.3-15.85-21.5-23.44-32.41-2.81-4.02-8.81-7.64-7.45-13.14q.15-.6.7-.84l7.85-3.44q.66-.29 1.13.25 2.36 2.73 4.17 6.49 7.36 15.23 16.89 31.47c2.33 3.96 3.04 7.59 2.32 11.85a.58.58 0 01-.78.45z M1365.79 812.62c-2.7-.28-6.42-2.66-7.49-5.33q-8.74-21.76-19.85-45.74c-2.12-4.58 6.55-5.17 9.12-5.21 1.8-.03 1.93.71 2.38 2.18q5.72 18.34 15.35 42.12c.74 1.84 4.81 12.43.49 11.98z M1308.16 759.17l7.44 2.1q.23.07.24.31.75 16.26-.86 32.41-.3 3-1.25 5.48a.79.79 0 01-1.42.12q-3.9-6.58-3.82-13.9.16-13.07-.83-26.11-.05-.57.5-.41z M1340.07 814.35c-2.7.82-4.99-1.16-5.54-3.71q-5.06-23.49-9.82-47.47a.77.76-10.7 01.62-.9l7.52-1.38q.59-.11.73.47c2.08 8.53 3.26 19.85 4.22 25.75q2.09 12.92 3.19 21.14.34 2.54-.33 5.46a.86.84 88.4 01-.59.64z M1028.14 166.45c1.03 5.06 1.36 9.61 6.41 11.53 13.06 4.95 16.74 15.51 23.52 27.48 1.387 2.447 3.863 3.623 7.43 3.53a910.025 910.025 0 0136.94-.25c6.23.09 9.27-7.55 11.48-12.3 4.31-9.27 10.37-15.83 20.28-18.94.333-.1.603-.287.81-.56 1.92-2.58 3.043-5.43 3.37-8.55l2.31-1.51a.977.977 0 01.99-.08c11.92 5.42-3.35 35.31-8.21 42.45-.761 1.11-2.423 1.028-3.06-.15l-1.26-2.32c-.133-.253-.32-.297-.56-.13-.34.24-.48.61-.42 1.11.86 7.64.75 16.87-2.96 23.31-.173.3.839.041-3.7 4.71-3.34 3.436-74.18 3.78-75.48-1.38a1.465 1.465 0 00-.55-.82c-4.15-2.97-6.07-7.95-6.16-12.39-.03-1.68.18-14.28-.53-14.63-.207-.1-.33-.037-.37.19-.3 1.553-1.183 2.597-2.65 3.13a.951.951 0 01-1.07-.32c-7.29-9.56-12.32-22.18-12.97-33.54-.34-6.04 1.797-9.23 6.41-9.57zm29.95 61.71c.173 14.187 18.967 14.703 19.1-1.37.03-4.05-.38-6.54-4.68-7.3-4.2-.75-11.87-1.47-13.85 2.91-.413.92-.603 2.84-.57 5.76zm31.71-3.35c.36 19.647 18.59 14.82 18.87 5.94.13-3.9 1.32-9.43-2.88-10.79-4.25-1.38-16.12-2.54-15.99 4.85z M1138.38 168.39q-.49 4.68-3.37 8.55-.31.41-.81.56c-9.91 3.11-15.97 9.67-20.28 18.94-2.21 4.75-5.25 12.39-11.48 12.3q-18.46-.25-36.94.25-5.35.14-7.43-3.53c-6.78-11.97-10.46-22.53-23.52-27.48-5.05-1.92-5.38-6.47-6.41-11.53q-6.64-26.16 4.43-48.88c8.13-16.7 34.61-21.41 51.58-21.04 4.89.11 9.69-.11 14.42.85 18.79 3.8 33.17 8.5 39.34 28.66q6.38 20.88.47 42.35z"/>
+<path id="m-back-Back" d="M1017.44 583.31q-9.11-9.57-16.97-22.03-2.28-3.62-2.91-7.25c-3.28-18.82-5.77-38.04-10.52-56.55-3.53-13.73-4.74-25.19-6.61-41.43-.85-7.35-5.67-13.34-8.22-18.75q-4.93-10.47-6.44-22.88-.33-2.72 1.89-1.11c7.25 5.27 16.36 6.16 26.91 7.56 8.86 1.19 23.41-3.18 28.94-10.76 3.34-4.58 4.7-6.5 8.86-8.77a.67.66-26.4 01.92.3q10.02 21.8 19.93 43.78c2.56 5.69 12.11 15.88 10.77 21.83-3.65 16.09-9.88 31.96-16.24 47.13-9.72 23.21-18.61 46.72-27.2 70.36q-.24.67-.88.35-1.03-.52-2.23-1.78z M1017.71 404.73c-23.86 13.25-54.31 7.11-60.45-22.75-1.2-5.81-2.5-15.84.64-20.55 3.63-5.44 7.17 4.18 8.17 6.14 7.71 15.14 31.62 29.16 48.2 31.13q1.84.21 5.26 2.06.4.21.26.64-.86 2.65-2.08 3.33z M1149.69 404.8q-2.04-1.15-2.45-3.5-.09-.53.41-.75c4.64-2.04 9.78-2.51 14.63-3.87 11.01-3.1 22.03-10.83 30.34-18.57q6.33-5.89 7.58-8.93c1.02-2.49 3.79-9.5 7-9.46q.52.01.87.39 2.71 3.01 2.81 7.2c.33 13.77-2.24 26.93-13.26 35.95-13.88 11.36-33.12 9.94-47.93 1.54z M1161.19 419.98c6.1 1.57 11.6.99 17.75.06 8.36-1.27 14.83-2.76 21.34-7.27a.54.53 74.1 01.84.47q-.64 11.88-5.76 22.85c-2.42 5.2-6.64 10.84-8.04 16.67q-1.02 4.24-1.43 8.92-1.64 18.72-6.34 37.47c-4.73 18.91-7.13 38.67-10.8 57.85q-.24 1.24-2.2 4.3c-4.57 7.14-12.22 19.43-19.34 23.88a.44.43-25.6 01-.64-.22c-8.26-22.57-16.6-45.11-25.91-67.23-6.67-15.85-13.27-32.14-17.27-48.42q-1.58-6.41 2.91-12.01 5.21-6.51 8.57-14.14 9.25-21 19.01-41.64a.47.47 0 01.65-.21q6.17 3.37 9.51 9.64c2.45 4.6 12.22 7.75 17.15 9.03z M987.06 381.44c-8.48-5.06-14.14-13.28-18.82-22.92q-5.3-10.92-6.46-14.04c-1.49-4.01 35.14-19.22 39.61-20.97q2.75-1.08 4.33-.72c4.33.96 6.61 9.96 7.46 13.7q5.43 23.89 14.65 55.74.78 2.7-.88 4.39c-5.37 5.5-34.69-12.08-39.89-15.18z M1141.45 397.63a2.17 2.14-3.6 01-1.88-1.64q-.71-2.97.18-5.95 8.74-29.19 11.75-43.29c1.73-8.11 3.07-16.77 6.94-22.08 1.92-2.62 4.28-2.27 7.19-1.15q20.52 7.9 39.09 18.77a1.37 1.36 25.9 01.58 1.67c-6.05 15.46-12.98 30.84-28.43 39.45-9.45 5.26-25.83 15.17-35.42 14.22z"/>
+<path id="m-back-Shoulders" d="M980.66 319.58c.19.14.55.19.65.32a.8.8 0 01-.16 1.15c-6.78 4.75-15.26 9.77-20.03 15.58-6.41 7.78-8.76 16.96-9.44 27.04-.39 5.92-1.68 9.5-5.59 13.43-10.02 10.08-19.04 16.47-31.14 20.41q-.75.25-.75-.55.19-18.4-.09-36.3-.14-9.4 1.07-14.22c4.04-16.07 22.8-33.85 39.68-35.64 9.99-1.06 17.34 2.46 25.8 8.78z M1227.3 316.44c14.62 9.44 25.48 21.03 25.46 39.51q-.02 20.56-.01 41.37a.37.37 0 01-.51.35c-5.08-2.06-10.41-3.98-14.9-6.97-7.84-5.24-21.14-14.95-21.77-24.95-.69-10.75-2.81-20.85-9.76-29.25-4.68-5.65-12.96-10.58-19.6-15.26q-1.23-.87.01-1.71c4.6-3.13 9.91-6.78 15.25-7.98q13.58-3.03 25.83 4.89z"/>
+<path id="m-back-Triceps" d="M931.03 442.29c-2.01 2.57-6.52 9.71-10.12 9.17q-.52-.08-.8-.52-1.35-2.09-1.84-4.44c-2.25-10.87-3.28-22.88 1.35-33.38 5.45-12.33 18.27-23.68 29.61-31.2a.47.46 68.7 01.71.32l6.42 38.52q.09.54-.26.97c-.47.58-1.12 1.52-1.71 1.94q-9.11 6.58-18.08 13.36-2.9 2.2-5.28 5.26z M958.15 427.11a.41.41 0 01.55.27q4.44 16.16-2.23 31.41-3.37 7.73-5.91 19.98c-1.51 7.28-8.93 12.21-11.81 18.82-2.42 5.56-2.41 12.5-3.51 16.66-2.14 8.06-8.51 14.15-13.91 20.13a.93.93 0 01-1.54-.25q-.57-1.3-.75-2.89c-1.93-16.91 2.52-33.52 5.71-49.99 2.16-11.21-1.54-24.15 9.68-34.59q9.54-8.86 19.55-17.23c1.3-1.08 2.7-1.72 4.17-2.32z M903.57 519.67a1.84 1.82-5.4 01-1.12-.92q-3.54-6.97-3.68-15.19c-.37-21.2 3.8-42.53 9.5-63.44q.33-1.23.92-.1 4.64 8.78 8.6 18.67c2.88 7.21 4.19 12.98 1.88 20.57q-6.07 19.96-14.02 39.23-.65 1.58-2.08 1.18z M1213.94 424.56q-2.02-1.5-3.08-3.02-.31-.46-.22-1 3.32-19.22 6.42-38.46.09-.56.56-.25 14.9 9.82 24.8 22.71c9.8 12.75 9.72 30.37 5.41 45.13a2.62 2.62 0 01-3.76 1.57c-3.26-1.77-6.22-6.71-8.62-9.67-5.24-6.46-14.75-12-21.51-17.01z M1246.2 534.5q-.95-.3-1.75-1.22c-4.65-5.4-9.13-9.88-11.46-15.51-2.96-7.13-1.37-15.5-5.64-22.09-4.06-6.26-8.72-9.91-10.89-17.58-1.62-5.68-2.81-11.46-4.97-17.02-4.56-11.69-6.45-20.86-3.33-33.56a.59.58-74 01.75-.42q1.69.56 3.22 1.79 11.23 9.08 21.54 19.18c5.39 5.28 6.92 10.13 7.24 18.16.9 22.52 10.62 44.97 6.59 67.49a1.01 1 13.9 01-1.3.78z M1258.43 439.96q2.01 5.38 3.1 10.68c3.58 17.36 7.13 34.77 6.89 52.61q-.11 8.3-3.94 15.61a1.61 1.6 33.4 01-2.44.5c-1.45-1.19-1.9-3.58-2.43-4.94q-9.23-23.41-13.19-38.15c-2.63-9.81 6.82-27.63 11.53-36.35q.28-.5.48.04z"/>
+<path id="m-back-Hamstrings" d="M963.27 741.53a.71.7 31.7 011.19-.28q1.51 1.62 2.47 3.99c4.6 11.41 8.93 22.66 11.07 34.72 3.38 19.14 4.84 38.23 3.12 57.74q-1.68 19.06-2.99 38.15c-.51 7.55-.88 15.71.07 23.18q1.08 8.54 1.39 17.57a.52.52 0 01-.98.25q-1.03-2.07-1.8-4.62-5.13-16.92-7.25-34.49-5.01-41.45-6.86-83.17-1.09-24.75-.07-49.51.06-1.59.64-3.53z M1030.2 791.53q.17-.36.38-.03c5.26 8.11 9.94 16.15 12.47 25.64 3.12 11.72 5.87 24.36 4.31 36.24q-.5 3.8-3.57 14.02c-10.75 35.81-12.83 74.2-18.5 111.1q-.82 5.4-2.55 10.55-.23.68-.59.07c-4.72-8.07-5.18-25.09-5.34-34.81-.7-43.69 1.92-87.82 6.38-131.28 1.41-13.74 1.99-21.15 7.01-31.5z M998.81 761.94q14.07 14.17 20.1 33.62c.98 3.15-.78 9.61-.93 12.91q-1.3 27.63-2.3 55.27c-.55 15.31-1.54 30.27-5.12 45.26q-8.62 36.18-22.76 68.73-3.65 8.41-10.15 17.19-.45.61-.41-.14c.11-1.93.82-4.15.99-5.71q2.45-22.72 6.08-45.26c2.83-17.66 4.18-35.95 4.33-52.37.33-36.43-.75-73.34 1.47-109.68.33-5.32 1.07-16.16 4.7-20.25q.33-.36.81-.45 1.95-.37 3.19.88z M1052.52 855.62a.04.04 0 01.08.01q1.07 9.9 2.17 19.87.33 3.04-2.37 14.18c-3.83 15.8-8.15 31.11-8.9 47.47-.99 21.61-3.11 45.66-9.92 66.3q-1.49 4.52-.87-.2 3.38-25.36 3.7-51.99c.05-3.74-.4-10.32.2-15.58 2.19-19.2 7.39-38.25 11.75-57.05 1.78-7.64 2.93-15.21 4.16-23.01z M1183.25 947.53c2.57 14.85 4.32 31.11 6.22 46.14q.35 2.74-1.11.39c-14.67-23.67-23.34-52.15-30.55-79.32q-5.08-19.14-5.97-39.05-1.36-30.37-2.44-60.74c-.22-6.09-2.56-15.63-.55-21.57q5.87-17.35 18.96-31.07c10.77-11.28 10.17 46.55 10.16 48.97-.13 41.09-.45 74.18 1.91 110.07.57 8.75 1.88 17.53 3.37 26.18z M1136.43 791.52q.27-.42.49.03c3.12 6.46 4.84 12.26 5.68 19.83 5.07 45.8 8.05 94.61 7.56 140.76-.13 11.8-.46 26.22-5.13 37.08a.44.44 0 01-.83-.06q-2.51-9.14-3.69-18.41-3.54-27.64-7.36-55.24c-2.49-18-5.47-35.67-11.09-52.26q-4.35-12.82-2.08-26.75c1.76-10.77 3.58-21.61 8.46-31.16q3.58-6.99 7.99-13.82z M1115.03 856.73c2.03 18.72 7.11 37.44 11.47 55.77 2.25 9.46 3.94 19.51 3.95 30.11q.02 31.7 4.08 63.16.16 1.26-.29.07-2.7-7.15-4.19-14.6c-4.44-22.21-5.71-40.52-6.87-61.23-.24-4.24-1.19-9.64-2.23-13.92q-3.94-16.25-7.7-32.55c-2.09-9.04.08-18.69 1.6-27.66q.07-.38.32-.09.16.19.01.4-.19.24-.15.54z M1202.61 741.08a.44.44 0 01.72.03c.52.82.9 1.86.95 2.91q.73 15.98.37 31.97-1.16 52.95-7.85 105.49-1.88 14.74-5.97 29.04-1 3.52-1.92 4.95-1.57 2.47-1.39-.37c.58-9.44 1.83-19.17 1.71-28.16-.32-24.52-4.94-49.11-3.95-72.75.69-16.54 2.5-33.51 7.54-49.38q2.99-9.4 6.61-18.6.74-1.88 3.18-5.13z M1070.06 785.19c2.95 1.36 1.8 10.43 1.49 13.04q-3.98 33.27-14.66 64.61a.39.39 0 01-.76-.17c.9-7.05 2.31-14.29 2.16-20.92q-.68-30.14-18.71-54.52-.29-.39.18-.49c7.42-1.52 23.53-4.69 30.3-1.55z M1127.24 787.66c-15.99 21.49-22.3 48.51-16.08 74.83a.47.46-63.2 01-.88.29q-1.99-4.69-3.65-10.24-8.29-27.75-11.6-56.54c-.65-5.71-1.1-11.77 6.87-11.9q13-.19 25.68 2.83a.31.24 41.2 01.1.53q-.12.01-.27.07-.1.04-.17.13z"/>
+<path id="m-back-Glutes" d="M1045.06 626.19q1.42.61 4.11 4.4.27.39-.19.52c-14.47 4.12-26.13 7.4-38.13 15.77q-15.37 10.71-30.53 21.6a.55.54 74.9 01-.86-.5c1.19-13.13 10.35-35.23 20.46-45.06 9.14-8.88 34.99-1.11 45.14 3.27z M1007.94 762.81c-16.94-16.64-29.37-37.66-31.47-61-2.06-22.84 15.63-34.95 32.18-45.71 8.2-5.33 46.51-27.32 54.37-17.65 5.92 7.29 13.38 15.84 15.44 25.21q3.01 13.63 2.44 27.6-.94 22.59-6.27 44.49c-2.43 9.96-2.9 17.16-2.59 26.75.47 14.83-18.52 17.18-29.12 14.07-6.38-1.87-13.79-4.83-21.35-6.25q-7.39-1.38-13.63-7.51z M1117.94 631.04q-.13-.03-.27-.06-.12-.02-.06-.13 2.58-4.2 7.05-5.92 12.71-4.87 26.13-5.81c12.93-.91 17.1 3.08 23.28 13.06 5.71 9.22 13.32 24.7 13.44 36.06q.01.76-.61.32-16.65-11.74-33.2-23.51c-10.03-7.14-23.72-10.58-35.76-14.01z M1124.12 776.61c-9.28 2.74-26.75 1.29-28.86-10.88-1.05-6.03.27-14.88-1.3-23.27q-.54-2.94-2.15-9.35c-3.2-12.81-4.02-23.33-5.08-35.27-1.07-12.03-.57-22 1.64-33.17q1.1-5.6 4.19-10.41 8.74-13.58 11.87-16.59c4.96-4.77 15.84.18 21.19 2.11q19.7 7.12 40.17 21.43c9.59 6.7 19.29 14.31 22.93 25.17 4.81 14.37-.65 33.88-7.42 46.87q-7.79 14.97-21.39 28.9-6.74 6.9-15.26 8.36c-7.07 1.21-13.68 4.08-20.53 6.1z"/>
+<path id="m-back-Calves" d="M982.69 1149.31c-3.07-2.23-3.98-6.24-5.24-11.03-7.19-27.14-7.88-53.18-6.67-82.78q1.03-25.29 9.23-47.45c4.77-12.89 15.33-24.77 23.79-36q.82-1.09.74.27c-1.37 22.86-2.72 45.67-3.11 68.49-.52 30.56-1.51 61.11-.42 91.68.24 6.83-2.77 16.29-10.08 18.37q-4.39 1.25-8.24-1.55z M983.99 1163.56c7.15-5.59 16.16-.63 17 8.23q4.31 45.02 5.22 90.26c.16 8.25-.8 15.79-2.19 23.65q-.45 2.52-1.43 3.66-.95 1.11-1.22-.33c-5.03-26.7-8.28-53.49-11.87-80.36q-1.68-12.52-3.24-18.71-2.04-8.12-5.53-18.24c-1.03-3 .8-6.25 3.26-8.16z M1013.69 1150.31c-4.8-2.61-4.66-16.17-4.36-20.75 2.34-36.49 3.44-73.94 1.04-110.45-1.03-15.55.02-31.49.62-47.06q.03-.66.25-.03c2.28 6.45 4.52 12.88 7.39 19.11 5.12 11.14 11.5 22.91 14.83 33.92q2.34 7.74 3.97 16.46 5.3 28.43 5.62 56.09c.2 18.32-7.9 40-22.63 51.79q-3.42 2.73-6.73.92z M1014.14 1164.37c7-1.83 14.1 2.2 14.11 9.95q.06 29.04-5.62 57.41c-3.87 19.28-6.24 38.23-8.43 57.48a.37.37 0 01-.74-.01q-3.12-43.48-3.58-86.64-.15-14.16.76-28.3c.18-2.83.02-8.98 3.5-9.89z M1172.94 1149.31c-6.06-4.56-6.94-11.4-6.8-19.4.96-52.67-.49-105.31-3.54-157.9q-.04-.72.41-.16 7.96 10.07 15.43 20.44c9.11 12.64 13.61 28.98 15.78 44.21 4.96 34.71 3.75 72.94-5.97 106.5-1.97 6.82-9.18 10.93-15.31 6.31z M1144.41 1147.33q-17.19-17.37-20.08-40.86-.89-7.22-.13-19.97 1.18-20.06 4.69-41.33c2.33-14.1 5.8-25.22 12.41-38.61q8.19-16.59 14.35-34.15a.14.13-37.7 01.26.03q1.01 15.71 1.26 31.44c.18 11.61-1.34 24.91-1.58 36.43-.72 34.7 1.22 62.05 2.06 93.19.17 6.32-1.1 26.1-13.24 13.83z M1173.74 1161.73c6.88-2 14.34 3.23 11.98 10.91-2.24 7.3-4.78 14.44-5.99 21.96-5.07 31.52-8.04 63.18-14.13 94.6a.72.71-61.9 01-1.21.37c-.14-.14-.35-.39-.4-.59q-3.53-13.58-3.19-28.23 1.04-44.67 5.06-87.04c.58-6.1 1.93-10.25 7.88-11.98z M1154.32 1165a1.58 1.57-84.6 01.97 1.18c.79 4.42 1.42 8.78 1.57 13.4.96 29.17-.47 62.66-2.04 90.23q-.78 13.79-1.39 19.52a.23.23 0 01-.45 0c-2.79-21.25-5.41-41.99-9.64-63.03-3.44-17.08-4.29-34.91-4.68-52.3-.19-8.37 8.99-11.61 15.66-9z"/>
+</defs></svg>
+<div id="wrap">
+  <nav id="side" aria-label="Screens"></nav>
+  <main id="stage">
+    <div id="ctl"><select id="jump" aria-label="Jump to a screen"></select><div id="opts" class="tools"></div><div id="tools" class="tools"></div></div>
+    <div id="frame" class="frame"><div id="phone" class="phone"></div></div>
+  </main>
+</div>
+<script>
+'use strict';
+/* ---------- Dates. The mockup's "today" is Thursday 14 January 2027. ---------- */
+const TODAY='2027-01-14', DAY=864e5;
+const D=s=>new Date(s+'T00:00:00Z'), iso=d=>d.toISOString().slice(0,10);
+const add=(s,n)=>iso(new Date(D(s).getTime()+n*DAY));
+const dow=s=>(D(s).getUTCDay()+6)%7, monday=s=>add(s,-dow(s));
+const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dayName=s=>DN[dow(s)], shortDate=s=>D(s).getUTCDate()+' '+MN[D(s).getUTCMonth()].slice(0,3), longDate=s=>dayName(s)+' '+D(s).getUTCDate()+' '+MN[D(s).getUTCMonth()];
+
+/* ---------- Exercises and routine (made up) ---------- */
+const TYPES={bar:'Barbell/machine',db:'Dumbbell',bw:'Bodyweight'};
+/* Main muscle (decision 21), its MuscleMap name, and how high it sits on the front and back shapes */
+const MMAP={Chest:{is:'chest',front:[317,436]},Back:{is:'upperBack',back:[322,586]},Shoulders:{is:'deltoids',front:[303,397],back:[310,398]},Biceps:{is:'biceps',front:[406,493]},Triceps:{is:'triceps',front:[384,515],back:[381,535]},Quads:{is:'quadriceps',front:[666,948]},Hamstrings:{is:'hamstring',front:[647,899],back:[740,1007]},Glutes:{is:'gluteal',back:[618,778]},Calves:{is:'calves',front:[1008,1232],back:[971,1290]},Abs:{is:'abs',front:[428,716]}},MUSCLES=Object.keys(MMAP);
+let X,ROUTINE,W;const WEEKS=60;
+const baseX=()=>{const o={};[
+ ['Squat','bar','Quads'],['Leg press','bar','Quads'],['Romanian deadlift','bar','Hamstrings'],['Calf raise','bar','Calves'],
+ ['Dumbbell shoulder press','db','Shoulders'],['Lateral raise','db','Shoulders'],['Dumbbell curl','db','Biceps'],['Triceps pushdown','bar','Triceps'],['Pull-up','bw','Back'],
+ ['Bench press','bar','Chest'],['Seated row','bar','Back'],['Incline dumbbell press','db','Chest'],['Lat pulldown','bar','Back'],['Cable fly','bar','Chest'],
+ ['Deadlift','bar','Back'],['Leg curl','bar','Hamstrings'],['Hip thrust','bar','Glutes'],['Dip','bw','Triceps']
+].forEach(([n,t,m])=>o[n]={type:t,muscle:m});return o};
+const it=(ex,sets,lo,hi,start)=>({ex,sets,lo,hi:hi||lo,start:start??null,u:'kg'});
+const baseR=()=>({
+ 0:{title:'Legs',plan:[it('Squat',3,5),it('Leg press',3,10),it('Romanian deadlift',3,8,10),it('Calf raise',4,12)]},
+ 1:{title:'Shoulders and arms',plan:[it('Dumbbell shoulder press',3,8,12),it('Lateral raise',3,12),it('Dumbbell curl',3,10),it('Triceps pushdown',3,12),it('Pull-up',2,8)]},
+ 3:{title:'Chest and back',plan:[it('Bench press',3,10),it('Seated row',3,10),it('Incline dumbbell press',3,8,12),it('Lat pulldown',4,10),it('Pull-up',3,8),it('Cable fly',3,12)]},
+ 5:{title:'Full body',plan:[it('Deadlift',3,5),it('Hip thrust',3,8),it('Leg curl',3,12),it('Dip',3,8,10)]}});
+/* What was done one week ago: [weight, reps] per set. Older weeks are derived from it. */
+const LAST={'Squat':[[100,5],[100,5],[100,5]],'Leg press':[[160,10],[160,10],[160,10]],'Romanian deadlift':[[90,10],[90,9],[90,8]],'Calf raise':[[60,12],[60,12],[60,12],[60,12]],
+ 'Dumbbell shoulder press':[[22,10],[22,9],[22,8]],'Lateral raise':[[10,12],[10,12],[10,11]],'Dumbbell curl':[[14,10],[14,10],[14,9]],'Triceps pushdown':[[30,12],[30,12],[30,12]],
+ 'Bench press':[[80,10],[80,10],[80,8]],'Seated row':[[60,10],[60,10],[60,10]],'Incline dumbbell press':[[30,10],[30,9],[30,8]],'Lat pulldown':[[70,10],[70,10],[65,10],[65,9]],'Pull-up':[[-20,8],[-20,8],[-20,7]],
+ 'Deadlift':[[120,5],[120,5],[120,5]],'Hip thrust':[[100,8],[100,8],[100,8]],'Leg curl':[[40,12],[40,12],[40,11]],'Dip':[[5,9],[5,8],[5,8]]};
+const S2=(w,r,u='kg',warm=false)=>({w,r,u,warm});
+const clone=o=>JSON.parse(JSON.stringify(o));
+function seed(){
+  X=baseX();ROUTINE=baseR();W={};
+  const share={1:[1,1,1,.75],2:[1,0,1,1],3:[.5,'move',1,0],4:[1,1,.65,1],5:[1,1,1,.3],6:[0,1,1,1],7:[1,.6,1,0],8:[1,1,0,1],9:[1,1,1,1]};
+  const m0=monday(TODAY);
+  /* Weeks 10 to 60 back: mostly full, some partial, missed or moved days, and two weeks away */
+  for(let k=10;k<=WEEKS;k++)share[k]=[0,1,2,3].map(i=>{const z=(k*37+i*53+k*i*7)%100;return k===24||k===25?0:z<9?0:z<14&&i===1?'move':z<20?.3:z<27?.6:z<34?.8:1});
+  for(let k=WEEKS;k>=1;k--)[0,1,3,5].forEach((d,i)=>{
+    const date=add(m0,d-7*k), r=ROUTINE[d], plan=clone(r.plan).filter(p=>p.ex!=='Cable fly'); let f=share[k][i];
+    let on=date;
+    if(f==='move'){W[date]={title:r.title,plan,logs:[],moved:add(date,1)};on=add(date,1);f=1}
+    let left=Math.round(plan.reduce((a,p)=>a+p.sets,0)*f);
+    const w=W[on]={title:r.title,plan:clone(plan),logs:[]};
+    plan.forEach(p=>{const n=Math.min(left,p.sets);left-=n;if(!n)return;
+      const t=X[p.ex].type, back=Math.min(k-1,8)*(t==='db'?1:2.5);
+      const sets=Array.from({length:n},(_,j)=>{const[a,b]=LAST[p.ex][j]||LAST[p.ex][LAST[p.ex].length-1];return S2(t==='bw'&&a>0?Math.max(0,a-back):a-back,b)});
+      if(p.ex==='Bench press'||p.ex==='Squat')sets.unshift(S2(40,10,'kg',true));
+      w.logs.push({ex:p.ex,sets})});
+  });
+  W[add(m0,-22)]={title:null,plan:null,logs:[{ex:'Dumbbell curl',sets:[S2(11,12),S2(11,12)]},{ex:'Lateral raise',sets:[S2(7,12),S2(7,12)]}]};
+  const mk=d=>({title:ROUTINE[d].title,plan:clone(ROUTINE[d].plan),logs:[]});
+  W[m0]=mk(0);W[add(m0,1)]=mk(1);W[TODAY]=mk(3);W[add(m0,5)]=mk(5);
+  W[m0].logs=[{ex:'Squat',sets:[S2(40,10,'kg',true),S2(100,5),S2(100,5),S2(100,4)]},{ex:'Leg press',sets:[S2(165,10),S2(165,10),S2(165,10)]},
+    {ex:'Romanian deadlift',sets:[S2(90,10),S2(90,9),S2(90,8)]},{ex:'Calf raise',sets:[S2(60,12),S2(60,12)]}];
+}
+
+/* ---------- Model ---------- */
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1), num=n=>String(+(+n).toFixed(2)), plural=(n,s)=>n+' '+s+(n===1?'':'s');
+const work=ls=>ls.flatMap(l=>l.sets).filter(s=>!s.warm);
+const itemLogs=(w,p)=>w.logs.filter(l=>l.ex===p.ex||l.insteadOf===p.ex);
+const itemN=(w,p)=>Math.min(p.sets,work(itemLogs(w,p)).length);
+const total=w=>w.plan?w.plan.reduce((a,p)=>a+p.sets,0):0, doneN=w=>w.plan?w.plan.reduce((a,p)=>a+itemN(w,p),0):0;
+const today=()=>W[TODAY];
+const known=n=>Object.keys(X).find(k=>k.toLowerCase()===n.trim().toLowerCase());
+const locked=n=>{const k=known(n);return!!k&&!X[k].check&&Object.values(W).some(w=>w.logs.some(l=>l.ex===k))};
+const keepType=f=>{const k=known(f.name);if(k)f.name=k;if(locked(f.name))f.type=X[k].type;return f};
+function nextItem(w){return w.plan&&(w.plan.find(p=>{const n=itemN(w,p);return n&&n<p.sets})||w.plan.find(p=>!itemN(w,p)))}
+function lastTime(ex,before){for(const d of Object.keys(W).filter(d=>d<before).sort().reverse()){const s=work(W[d].logs.filter(l=>l.ex===ex));if(s.length)return{date:d,sets:s,all:W[d].logs.filter(l=>l.ex===ex).flatMap(l=>l.sets)}}return null}
+/* What "Done as Planned" would save now (decisions 10 to 13). null = no weight known. */
+function planned(w,p,date=TODAY){
+  const logs=itemLogs(w,p), ex=logs.length?logs[logs.length-1].ex:p.ex, done=work(logs), last=lastTime(ex,date), out=[];
+  for(let i=done.length;i<p.sets;i++){
+    const l=last&&(last.sets[i]||last.sets[last.sets.length-1]), t=done.length?done[done.length-1]:null;
+    const src=t||l||(p.start!=null?{w:p.start,u:p.u}:null); if(!src)return{ex,sets:null,left:p.sets-done.length,last};
+    out.push(S2(src.w,p.lo===p.hi?p.lo:(l?l.r:p.lo),src.u));
+  }
+  return{ex,sets:out,left:out.length,last};
+}
+const kg=s=>s.u==='lb'?s.w*.45359237:s.w;
+const best=sets=>sets.reduce((b,s)=>!b||kg(s)>kg(b)+1e-6||(Math.abs(kg(s)-kg(b))<1e-6&&s.r>b.r)?s:b,null);
+/* Decision 19: heavier best set, then its reps, then total reps at that weight. */
+function compare(now,last,type){
+  if(!last)return{k:'first',t:'First time',why:'Next time is compared with this.'};
+  const a=best(now),b=best(last),d=kg(a)-kg(b),fw=s=>weight(s,type);
+  const at=(ss,x)=>ss.filter(s=>Math.abs(kg(s)-kg(x))<1e-6).reduce((n,s)=>n+s.r,0);
+  const R=(k,why)=>({k,t:k==='beat'?'Beat last time':k==='same'?'Same as last time':'Below last time',why});
+  if(Math.abs(d)>1e-6)return R(d>0?'beat':'below',`Best set at ${fw(a)}, last time ${fw(b)}.`);
+  if(a.r!==b.r)return R(a.r>b.r?'beat':'below',`${plural(a.r,'rep')} in the best set, last time ${b.r}.`);
+  const x=at(now,a),y=at(last,b);
+  return x===y?R('same',`Same best set, and ${x} reps in total at ${fw(a)}.`):R(x>y?'beat':'below',`${x} reps in total at ${fw(a)}, last time ${y}.`);
+}
+/* One formatter for the screen, one for speech */
+function weight(s,t){const n=num(Math.abs(s.w))+' '+s.u;return t==='bw'?(s.w===0?'bodyweight':(s.w>0?'+':'−')+n):t==='db'?n+' each':n}
+function runs(sets){const o=[];sets.forEach(s=>{const l=o[o.length-1];l&&l[0].w===s.w&&l[0].u===s.u?l.push(s):o.push([s])});return o}
+function show(sets,t){return runs(sets).map(g=>{const r=g.every(s=>s.r===g[0].r)?g.length+' × '+g[0].r:g.map(s=>s.r).join(', ');return r+(t==='bw'&&g[0].w===0?', ':' at ')+weight(g[0],t)}).join(', then ')}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function say(sets,t){return runs(sets).map(g=>{const r=plural(g.length,'set')+' of '+(g.every(s=>s.r===g[0].r)?g[0].r:andList(g.map(s=>s.r))),s=g[0],n=num(Math.abs(s.w))+' '+(s.u==='kg'?'kilos':'pounds');
+  return r+(t==='bw'?(s.w===0?' at bodyweight':s.w>0?` with ${n} added`:` with ${n} of assistance`):' at '+n+(t==='db'?' each':''))}).join(', then ')}
+const sayLog=l=>`${low(l.ex)}, ${say(l.sets,X[l.ex].type)}`;
+
+/* ---------- State ---------- */
+let S;
+const fresh=()=>({view:'app',tab:'today',stack:[],sheet:null,menu:null,alert:null,started:false,startAt:null,saved:null,hit:null,aod:false,island:null,time:'17:42',siri:null,nudgeShown:false,noRoutine:false,rest:false,welcome:false,tip:true,month:TODAY.slice(0,7),year:'last',nudge:true,nudgeAt:'20:00',asked:true,denied:false,unit:'kg',ai:true});
+let theme='light',big=false,current='',actual=false;
+/* Which way of logging comes first. The gym test decides that, so both stay in here until then. */
+let lead='voice';
+function reset(o){seed();S=Object.assign(fresh(),o)}
+function restDay(){delete W[TODAY];S.rest=true}
+function emptyAll(){W={};ROUTINE={};X=baseX();S.noRoutine=true;S.asked=false}
+function log(ex,sets,insteadOf){let w=today();if(!w)w=W[TODAY]={title:null,plan:null,logs:[]};const l={ex,sets};if(insteadOf)l.insteadOf=insteadOf;w.logs.push(l);S.started=true;S.saved=l;S.hit=ex;return l}
+function tapDone(){const w=today(),p=nextItem(w),n=planned(w,p);if(!n.sets)return openLog(n.ex);log(n.ex,n.sets,n.ex!==p.ex?p.ex:undefined)}
+function undo(){const w=today(),l=w.logs.pop();S.saved=null;return l}
+
+/* ---------- Icons (drawn here, standing in for SF Symbols) ---------- */
+const P={gear:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="12" r="8.4" stroke-width="3" stroke-linecap="butt" stroke-dasharray="3.3 3.297"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M6 12h12"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',eq:'<path d="M6 9.5h12M6 14.5h12"/>',one:'<path d="M12 6v12M9 8.5L12 6"/>',
+ today:'<path d="M3 12h3M18 12h3M6 7v10M18 7v10M9 5v14M15 5v14M9 12h6"/>',search:'<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>',hist:'<g fill="currentColor" stroke="none"><rect x="2" y="15.500" width="9.200" height="5.500" rx="1.400"/><rect x="12.800" y="15.500" width="9.200" height="5.500" rx="1.400"/><rect x="7.400" y="8.700" width="9.200" height="5.500" rx="1.400"/><rect x="2" y="2" width="9.200" height="5.500" rx="1.400"/><rect x="12.800" y="2" width="9.200" height="5.500" rx="1.400"/></g>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+ ud:'<path d="M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',move:'<path d="M5 8h13M14 4l4 4-4 4M19 16H6M10 12l-4 4 4 4"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 12a6.5 6.5 0 0013 0M12 18.5V21"/>',hide:'<rect x="4" y="13" width="16" height="7" rx="2.5"/><path d="M12 3v6M9 6.5L12 9.500l3-3"/>',trash:'<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/>',swap:'<path d="M4 9h14l-4-4M20 15H6l4 4"/>',share:'<path d="M12 15V4M8 7.500L12 4l4 3.500M6 11v9h12v-9"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2.500"/><path d="M9 5V3h6v2M9 11h6M9 15h6"/>',moon:'<path d="M19 14.500A8 8 0 119.500 5a6.500 6.500 0 009.500 9.500z"/>'};
+const ic=(n,s=22,c='')=>`<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const B=(a,v,html,c='',x='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${esc(v)}" ${x}>${html}</button>`;
+/* One brick per set, two to a row and laid from the bottom, each row shifted by half a brick */
+const marks=(n,t,c='')=>{const per=t>6?3:2,w=c?13:15,h=c?6.5:8,g=2,rows=Math.ceil(t/per),W0=per*(w+g)-g+(rows>1?w/2:0),H=rows*(h+g)-g;
+  return`<svg class="wallmarks" width="${W0+2}" height="${H+2}" viewBox="-1 -1 ${W0+2} ${H+2}" role="img" aria-label="${n} of ${t} sets">${Array.from({length:t},(_,i)=>{const y=Math.floor(i/per);return`<rect class="${i<n?'on':'off'}" x="${(i%per)*(w+g)+(y%2?w/2:0)}" y="${H-h-y*(h+g)}" width="${w}" height="${h}" rx="1.8"/>`}).join('')}</svg>`};
+const vIcon=c=>`<i class="vi ${c.k}">${ic({beat:'up',same:'eq',below:'down',first:'one'}[c.k],c.s||13)}</i>`;
+const sel=(a,v,opts,cur,label)=>`<span class="pick"><select data-c="${a}" data-v="${esc(v)}" aria-label="${esc(label)}">${opts.map(([k,t])=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>${ic('ud',16)}</span>`;
+
+/* ---------- Card: one source for every form ---------- */
+function cardData(){
+  const w=today(); if(!w||!S.started)return null;
+  const saved=S.saved&&savedLine(S.saved);
+  if(!w.plan){const l=w.logs[w.logs.length-1];return{k:'noplan',saved,l,n:new Set(w.logs.map(l=>l.ex)).size}}
+  const p=nextItem(w);
+  if(!p){const exs=[...new Set(w.logs.map(l=>l.ex))],b=exs.filter(e=>{const s=work(w.logs.filter(l=>l.ex===e));return s.length&&compare(s,lastTime(e,TODAY)?.sets,X[e].type).k==='beat'}).length;return{k:'done',title:w.title,n:doneN(w),t:total(w),b,x:exs.filter(e=>lastTime(e,TODAY)).length}}
+  const n=planned(w,p);return{k:'go',ex:n.ex,i:w.plan.indexOf(p)+1,of:w.plan.length,done:itemN(w,p),sets:p.sets,left:n.left,next:n.sets,type:X[n.ex].type,last:n.last,saved,p};
+}
+/* One line that always fits: a long one drops "Saved" (the check mark says it) or groups the weights */
+function savedLine(l){const t=X[l.ex].type,g=runs(l.sets),a=g.length>1?`${plural(l.sets.length,'set')} at ${andList(g.map((x,i)=>i<g.length-1?num(Math.abs(x[0].w)):weight(x[0],t)))}`:show(l.sets,t),x=`Saved ${low(l.ex)}, ${a}`;return x.length>46?`${l.ex}, ${a}`:x}
+function cardInner(c,form){
+  if(c.k==='done')return`<div class="c1"><span>${esc(c.title)}: done</span></div><div class="c2"><b>${c.n} of ${c.t} sets</b></div><div class="c3 ok">${ic('up',16)}Beat last time on ${c.b} of ${plural(c.x,'exercise')}</div>`;
+  if(c.k==='noplan')return`<div class="c1"><span>${esc(c.l.ex)}</span><span>No plan today</span></div><div class="c2"><b class="mid">${esc(show(c.l.sets,X[c.l.ex].type))}</b></div><div class="c3 ok">${ic('check',16)}Saved. ${plural(c.n,'exercise')} so far</div>`;
+  const text=c.next?show(c.next,c.type):`${c.left} × ${c.p.lo===c.p.hi?c.p.lo:c.p.lo+'–'+c.p.hi}`;
+  const size=text.length>33?'long xl':text.length>25?'long':text.length>17?'mid':'';
+  const third=c.saved?`<div class="c3 ok">${ic('check',16)}<span>${esc(c.saved)}</span></div>`:`<div class="c3">${c.done?`${c.done} of ${c.sets} sets logged, ${c.left} left`:c.last?'Last time '+esc(show(c.last.sets,c.type)):'No earlier weight'}</div>`;
+  const top=form==='exp'?`<div class="xt"><span>${c.i} of ${c.of}</span>${marks(c.done,c.sets)}</div><div class="c1"><span>${esc(c.ex)}</span></div>`:`<div class="c1"><span>${esc(c.ex)}</span><span>${c.i} of ${c.of}</span></div>`;
+  return top+`<div class="c2"><b class="${size}">${esc(text)}</b>${form==='exp'?'':marks(c.done,c.sets)}</div>${form==='exp'&&!c.saved?'':third}`+
+    (c.next?B('done','','Done as Planned','go'):B('addWeight','','Add Weight','go'));
+}
+const cardHTML=()=>{const c=cardData();return c?`<div class="card is-${c.k} ${c.saved?'just':''}" data-a="openCard" data-card>${cardInner(c,'lock')}</div>`:''};
+
+/* ---------- Phone outside the app ---------- */
+const statusBar=(c,k='')=>`<div class="status ${k}" style="color:${c}"><span>${S.time}</span><svg viewBox="0 0 66 13" fill="currentColor" aria-hidden="true"><rect y="8" width="3" height="5" rx="1"/><rect x="5" y="5.500" width="3" height="7.500" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" width="3" height="13" rx="1"/><rect x="38" y=".6" width="23" height="11.800" rx="3.600" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="40" y="2.500" width="16" height="8" rx="2"/><rect x="62.500" y="4.500" width="1.800" height="4" rx=".9" opacity=".5"/></svg></div>`;
+const homebar=(a,l,c)=>B('go',a,'<i></i>','homebar',`aria-label="${l}" style="color:${c}"`);
+function lock(){
+  let mid='';
+  if(S.siri)mid=`<div class="siri ${cardData()?'':'tall'}" data-scroll="siri">${S.siri.map(([k,t])=>k==='n'?`<small>${esc(t)}</small>`:`<p class="${k}">${esc(t)}</p>`).join('')}</div>`;
+  if(S.nudgeShown)mid=B('openNudge','',`<span class="app" style="color:var(--on)">${ic('today',24)}</span><span><b>${esc(today().title)}</b><span>Nothing logged today.</span></span><span class="when">now</span>`,'note');
+  return`<div class="wall ${S.aod?'dim':''}">${S.siri&&S.siri.length>5?'':`<div class="clock"><span>${longDate(TODAY)}</span><b>${S.time}</b></div>`}<div class="lockstack">${mid}${cardHTML()}</div></div><div class="isl"></div>${homebar('home','Unlock','#fff')}`;
+}
+/* The app icon: a brick laid on a wall. Lower opacity marks what was already there. */
+const mark=`<svg width="38" height="38" viewBox="0 0 38 38" fill="currentColor" aria-hidden="true"><g opacity=".72"><rect x="1" y="26" width="11" height="7.5" rx="1.8"/><rect x="13.5" y="26" width="11" height="7.500" rx="1.800"/><rect x="26" y="26" width="11" height="7.500" rx="1.800"/><rect x="7.250" y="17" width="11" height="7.500" rx="1.800"/><rect x="19.750" y="17" width="11" height="7.500" rx="1.800"/></g><rect x="13.500" y="6.500" width="11" height="7.500" rx="1.800"/></svg>`;
+function short(c){if(c.k==='noplan')return[plural(c.n,'log').replace(/ logs?/,''),weight(c.l.sets[0],'bar')];return[`${c.i}/${c.of}`,c.next?weight(c.next[0],c.type).replace(' each','').replace('bodyweight','BW'):'Add']}
+function home(){
+  const c=cardData(); let isl='<div class="isl"></div>';
+  if(c&&c.k!=='done'){const[a,b]=short(c);
+    if(S.island==='expanded')isl=`<div class="isl exp ${c.saved?'just':''}" data-a="openCard" data-card>${cardInner(c,'exp')}</div>`;
+    else if(S.island==='minimal')isl=`<div class="isl timer" aria-label="Another app's timer"><span>${ic('clock',20)}</span><span>1:12</span></div><div class="mini" data-a="openCard" data-hold role="button" tabindex="0" aria-label="${esc(c.ex||'Workout')}, ${a}">${a}</div>`;
+    else isl=`<div class="isl compact" data-a="openCard" data-hold role="button" tabindex="0" aria-label="${esc(c.ex||c.l.ex)}, ${a}, ${b}"><span>${a}</span><span>${b}</span></div>`}
+  return`<div class="wall">${S.island==='expanded'?'':statusBar('#fff',S.island?'wideisl':'')}<div class="icons">${'<i></i>'.repeat(9)}${B('openApp','',`<span>${mark}</span>PrepLog`)}${'<i></i>'.repeat(6)}</div></div>${isl}${homebar('lock','Lock','#fff')}`;
+}
+
+/* ---------- Muscles: which ones a workout counts towards, and the figure that shows them ---------- */
+const tallyM=add=>{const o={};add((ex,n,of)=>{const m=X[ex].muscle;if(!m||!(n||of))return;const e=o[m]=o[m]||{n:0,of:0};e.n+=n;e.of+=of});return o};
+/* Today's plan: working sets done and planned per muscle. A swap counts for the exercise that was really done. */
+const planMuscles=w=>tallyM(add=>w.plan.forEach(p=>{let left=p.sets,ex=p.ex;itemLogs(w,p).forEach(l=>{const n=Math.min(left,work([l]).length);ex=l.ex;left-=n;add(ex,n,n)});add(ex,0,left)}));
+/* What was trained: only muscles with a logged working set, extras included */
+const doneMuscles=w=>tallyM(add=>w.logs.forEach(l=>add(l.ex,work([l]).length,0)));
+let figN=0;
+function figure(ms,title,note){
+  const names=Object.keys(ms).filter(m=>MMAP[m]);if(!names.length)return'';
+  const text=m=>note||(ms[m].of?`${ms[m].n} of ${plural(ms[m].of,'set')}`:plural(ms[m].n,'set')),id='fig'+(++figN)+'-';
+  const g=['front','back'].map(s=>`<use href="#m-${s}" class="mb"/>`+MUSCLES.map(m=>{const b=MMAP[m][s];if(!b)return'';const u=(c,x='')=>`<use href="#m-${s}-${m}" class="${c}" ${x}/>`;if(!ms[m])return u('mb');
+    const f=ms[m].of?ms[m].n/ms[m].of:1,h=(b[1]-b[0])*f,k=id+s+m;return f>=1?u('md'):u('mp')+(f?`<clipPath id="${k}"><rect x="0" y="${b[1]-h}" width="1445" height="${h}"/></clipPath>`+u('md',`clip-path="url(#${k})"`):'')}).join('')).join('');
+  return`<div class="mus"><svg class="fig" viewBox="45 88 1358 1263" role="img" aria-label="${title}${note?`: ${low(names[0])}`:''}, on the front and back of a body.${note?'':names.map(m=>` ${m}: ${text(m)}.`).join('')}">${g}</svg><div class="mnames" aria-hidden="true">${names.map(m=>`<b>${m}</b><span>${text(m)}</span>`).join('')}</div></div>`;
+}
+
+/* ---------- App screens ---------- */
+const topBar=(l,r='')=>`<div class="bar"><div>${l}</div><span class="st" aria-hidden="true"></span><div>${r}</div></div>`;
+const rnd=(a,v,i,l)=>B(a,v,ic(i),'rnd',`aria-label="${l}"`);
+const backBtn=()=>rnd('back','','back','Back');
+const checkRow=ex=>X[ex].check?B('checkEx',ex,`${ic('list',20)}<span class="g">Check Weight Type and Muscle</span>`,'row act',`aria-label="Check Weight Type and Muscle, ${esc(ex)}"`):'';
+const secHTML=(h,body,foot='')=>`<section class="sec">${h?`<h3>${h}</h3>`:''}<div class="list">${body}</div>${foot?`<p>${foot}</p>`:''}</section>`;
+const TIMES=Array.from({length:36},(_,i)=>{const t=String(6+(i>>1)).padStart(2,'0')+(i%2?':30':':00');return[t,t]});
+const planText=p=>`${p.sets} × ${p.lo===p.hi?p.lo:p.lo+'–'+p.hi}`;
+function exRows(w,date){
+  const rows=[], isT=date===TODAY;
+  (w.plan||[]).forEach(p=>{
+    const ls=itemLogs(w,p), sets=work(ls), n=itemN(w,p), ex=ls.length?ls[ls.length-1].ex:p.ex, t=X[ex].type;
+    if(n){const c=compare(sets,lastTime(ex,date)?.sets,t),full=n>=p.sets;
+      rows.push(B(full||!isT?'ex':'log',full||!isT?ex+'|'+date:ex,`<span class="g"><b>${esc(ex)}</b>${ex!==p.ex?`<span>Instead of ${low(p.ex)}</span>`:''}<span>${esc(show(sets,t))}</span>${full||!isT?`<span class="v">${vIcon(c)}${c.t}</span>`:`<span>${n} of ${p.sets} sets logged</span>`}</span>${marks(n,p.sets,'sm')}${ic('chev',16,'chev')}`,'row'+(S.hit===ex&&isT?' hit':''))+checkRow(ex))}
+    else{const q=planned(w,p,date),body=`<span class="g"><b>${esc(p.ex)}</b><span>${date<TODAY?'Nothing logged':q.sets?esc(show(q.sets,t)):planText(p)+', no weight yet'}</span></span>${marks(0,p.sets,'sm')}`;
+      /* A day still to come shows its plan, but nothing can be logged on it */
+      rows.push(date>TODAY?`<div class="row">${body}</div>`:B('log',p.ex+'|'+date,body+ic(date<TODAY?'plus':'chev',16,'chev'),'row'))}
+  });
+  const extra=[...new Set(w.logs.filter(l=>!l.insteadOf&&!(w.plan||[]).some(p=>p.ex===l.ex)).map(l=>l.ex))].map(ex=>{const s=work(w.logs.filter(l=>l.ex===ex)),t=X[ex].type;if(!s.length)return'';const c=compare(s,lastTime(ex,date)?.sets,t);
+    return B('ex',ex+'|'+date,`<span class="g"><b>${esc(ex)}</b><span>${esc(show(s,t))}</span><span class="v">${vIcon(c)}${c.t}</span></span>${ic('chev',16,'chev')}`,'row'+(S.hit===ex&&isT?' hit':''))+checkRow(ex)}).join('');
+  return(w.plan?secHTML('',rows.join('')):'')+(extra?secHTML(w.plan?'Extra':'',extra):'');
+}
+const weekDates=()=>Array.from({length:7},(_,i)=>add(monday(TODAY),i));
+const missed=()=>weekDates().filter(d=>d<TODAY&&W[d]&&W[d].plan&&!W[d].moved&&!W[d].logs.length);
+const missRow=()=>missed().map(d=>B('move',d,`<span class="g"><b>${esc(W[d].title)}</b><span>${dayName(d)}, nothing logged</span></span><span style="color:var(--tint);font-weight:500">Move</span>`,'row')).join('');
+function vToday(){
+  const w=today(), bar=topBar(rnd('settings','','gear','Settings'),(w&&w.plan&&!w.moved?rnd('menu','today','more','More'):'')+rnd('pickEx',TODAY,'plus','Add a Log'));
+  if(S.noRoutine&&!w)return bar+`<h2 class="big1">Today</h2><div class="empty">${ic('paste',46)}<b>No routine yet</b><p>Paste your weekly routine to see each day’s plan here. You can also log without one.</p></div>${B('paste','','Paste Routine','wide')}${B('pickEx',TODAY,'Add a Log','wide alt')}`;
+  if(!w||w.moved){const nx=weekDates().find(d=>d>TODAY&&W[d]&&W[d].plan&&!W[d].moved),ms=missRow();
+    return bar+`<h2 class="big1">Rest day</h2><p class="sub">${longDate(TODAY)}${w?`. ${esc(w.title)} moved to ${dayName(w.moved)}.`:''}</p>${nx?secHTML('Next',`<div class="row"><span class="g"><b>${esc(W[nx].title)}</b><span>${dayName(nx)}, ${plural(W[nx].plan.length,'exercise')}</span></span></div>`):''}${ms&&!w?secHTML('Missed This Week',ms):''}${w?'':B('pickEx',TODAY,'Add a Log','wide alt')+'<p class="sub" style="text-align:center;padding-top:10px">Logging today makes a workout without a plan.</p>'}`}
+  if(!w.plan)return bar+`<h2 class="big1">Workout</h2><p class="sub">${longDate(TODAY)}, no plan</p>${figure(doneMuscles(w),'Muscles trained')}${exRows(w,TODAY)}`;
+  const n=doneN(w),t=total(w),ms=missRow(),all=n===t;
+  return bar+`<h2 class="big1">${esc(w.title)}</h2><p class="sub">${longDate(TODAY)}</p>`+
+   (S.started||w.logs.length?`<div class="prog"><b>${n} of ${t} sets</b>${all?'<span class="sub" style="padding:0">Plan done</span>':''}</div>`:S.startAt?`<div class="prog"><b>Starts at ${S.startAt}</b></div>${B('start','','Start Now','wide')}`:B('start','','Start Workout','wide'))+
+   (S.tip&&!all?`<div class="tip">${ic(lead==='voice'?'mic':'check',20)}<span>${lead==='voice'?'Tell Siri “Log a set in PrepLog”':'On your Lock Screen, tap the button if it went as planned. Tap the card to change it.'}</span>${B('tip','',ic('x',17),'','aria-label="Close tip"')}</div>`:'')+
+   figure(planMuscles(w),'Muscles in today’s plan')+exRows(w,TODAY)+(ms&&!S.started?secHTML('Missed This Week',ms):'');
+}
+function level(w){const f=w.plan?doneN(w)/total(w):1;return f>=1?4:f>=2/3?3:f>=1/3?2:1}
+function square(d){
+  const w=W[d], n=D(d).getUTCDate(), T=d===TODAY?' today':'', ld=longDate(d);let c,s='',l;
+  if(w&&w.moved){c='moved';s=ic('move',13);l=`${w.title} moved to ${dayName(w.moved)}`}
+  else if(w&&w.plan&&w.logs.length){c='l'+level(w);s=`<small>${doneN(w)}/${total(w)}</small>`;l=`${w.title}, ${doneN(w)} of ${total(w)} sets`}
+  else if(w&&w.logs.length){c='l4';const k=work(w.logs).length;s=`<small>${plural(k,'set')}</small>`;l=`Workout without a plan, ${plural(k,'set')}`}
+  else if(d>TODAY||(d===TODAY&&w)){c='fut';l=w&&w.plan?`${w.title}, planned`:'Rest day'}
+  else if(d<startDay()){c='pre';l='Before your first workout'}
+  else if(w&&w.plan){c='miss';s=`<small>0/${total(w)}</small>`;l=`${w.title}, nothing logged`}
+  else{c='rest';l='Rest day'}
+  if(c==='pre')return`<span class="sq pre" role="img" aria-label="${ld}: ${l}">${n}</span>`;
+  return B('day',d,n+s,'sq '+c+T,`aria-label="${ld}${d===TODAY?', today':''}: ${esc(l)}" data-sq="${c}"`);
+}
+const logged=()=>Object.keys(W).filter(d=>W[d].logs.length).sort();
+const startDay=()=>logged()[0]||TODAY;
+const tally=ds=>{const pl=ds.filter(d=>W[d]&&W[d].plan&&!W[d].moved&&d>=startDay()),n=ds.filter(d=>W[d]&&W[d].logs.length).length;return{n,pl:pl.length,done:pl.filter(d=>W[d].logs.length).length}};
+const tallyText=(t,when)=>t.pl?`${t.done} of ${plural(t.pl,'planned day')} logged${when}.`:t.n?`${plural(t.n,'workout')}${when}.`:`Nothing logged${when}.`;
+const mAdd=(m,n)=>{const[y,k]=m.split('-').map(Number),i=y*12+k-1+n;return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0')};
+const mName=m=>MN[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const key=year=>`<div class="key"><span class="ramp">Sets done: fewer <i class="brk" style="background:var(--g1)"></i><i class="brk" style="background:var(--g2)"></i><i class="brk" style="background:var(--g3)"></i><i class="brk" style="background:var(--g4)"></i> all</span><span><i class="brk" style="box-shadow:inset 0 0 0 1.5px var(--ink2)"></i>Nothing logged</span><span><i style="width:20px;height:8px;border-radius:4px;background:var(--rest)"></i>Rest</span><span>${year?'<i style="width:7px;height:7px;border-radius:4px;background:var(--ink2)"></i>':ic('move',16)}Moved</span></div>`;
+const dowHead=()=>`<div class="gh" aria-hidden="true">${DN.map(d=>`<span>${d.slice(0,big?1:3)}</span>`).join('')}</div>`;
+/* The year, in two half-year rows so it fits without scrolling sideways. A tap opens that month. */
+function yearBlock(){
+  const last=S.year==='last',from=last?add(TODAY,-364):S.year+'-01-01',to=last?TODAY:S.year+'-12-31',s0=monday(from),cols=Math.floor((D(to)-D(s0))/DAY/7)+1,half=Math.ceil(cols/2),st=startDay();
+  const ds=logged().filter(d=>d>=from&&d<=to),lo=st>from?st:from,hi=to<TODAY?to:TODAY,weeks=Math.max(0,(D(hi)-D(lo))/DAY+1)/7;
+  const years=[['last','Last 12 Months']];for(let y=+TODAY.slice(0,4);y>=+st.slice(0,4);y--)years.push([String(y),String(y)]);
+  /* A day is a brick: 12 wide, 9 high, every other row shifted by half a brick */
+  const band=(a,b)=>{let g='',m='',lastL=-9;const vw=half*12+6;
+    for(let c=a;c<b;c++){const mon=add(s0,c*7),sun=add(mon,6);
+      const newM=+sun.slice(8)<=7,L=newM?sun:c===a&&+sun.slice(8)<=16?sun:null;
+      if(L&&c-a<=half-3&&c-lastL>=3){m+=`<span style="left:${((c-a)*12+1)/vw*100}%">${MN[+L.slice(5,7)-1].slice(0,3)}</span>`;lastL=c}
+      for(let r=0;r<7;r++){const d=add(mon,r),w=W[d],x=(c-a)*12+.8+(r%2?6:0),y=r*9+.8;if(d<from||d>to||d>TODAY)continue;
+        const box=k=>`<rect class="${k}" x="${x}" y="${y}" width="10.600" height="7.400" rx="1.500"/>`;
+        g+=d<st?`<circle class="ypre" cx="${x+5.3}" cy="${y+3.7}" r="1"/>`:w&&w.moved?`<circle class="ymoved" cx="${x+5.3}" cy="${y+3.7}" r="2.3"/>`:w&&w.logs.length?box('y'+(w.plan?level(w):4)):w&&w.plan&&d<TODAY?`<rect class="ymiss" x="${x+.6}" y="${y+.6}" width="9.400" height="6.200" rx="1.200"/>`:d===TODAY?'':`<rect class="yrest" x="${x}" y="${y+1.7}" width="10.600" height="4" rx="2"/>`;
+        if(d===TODAY)g+=box('ynow')}}
+    const A0=add(s0,a*7)<from?from:add(s0,a*7),Z=add(s0,b*7-1)>to?to:add(s0,b*7-1),n=ds.filter(d=>d>=A0&&d<=Z).length;
+    return B('yearTap',[s0,a,b,half].join('|'),`<span class="ml" aria-hidden="true">${m}</span><span class="bb" aria-hidden="true"><span class="dl"><span>M</span><i></i><span>W</span><i></i><span>F</span><i></i><i></i></span><svg viewBox="0 0 ${vw} 64">${g}</svg></span>`,'band',`aria-label="${mName(A0)} to ${mName(Z)}: ${plural(n,'workout')}. Opens the calendar"`)};
+  return`<div class="wallhead"><b>${plural(ds.length,'workout')}${weeks>=4?`, about ${num((ds.length/weeks).toFixed(1))} a week`:''}</b>${sel('year','',years,S.year,'Period to show')}</div>${weeks<4?'<p class="sub" style="padding:0 4px 8px">Each day you log lays a brick.</p>':''}${band(0,half)}${band(half,cols)}${key(true)}`;
+}
+/* One month with days big enough to tap */
+function monthBlock(){
+  const m=S.month,a=m+'-01',z=add(mAdd(m,1)+'-01',-1),s=monday(a),n=Math.ceil(((D(z)-D(s))/DAY+1)/7)*7,days=Array.from({length:n},(_,i)=>add(s,i)),inM=days.filter(d=>d>=a&&d<=z);
+  const k=tally(inM.filter(d=>d<TODAY||(W[d]&&W[d].logs.length)));
+  return`<div class="gnav"><b>${mName(m)}</b><div>${B('month',-1,ic('back',20),'',`aria-label="Earlier month"${m<=startDay().slice(0,7)?' disabled':''}`)}${B('month',1,ic('chev',20),'',`aria-label="Later month"${m>=TODAY.slice(0,7)?' disabled':''}`)}</div></div>
+  ${dowHead()}<div class="grid">${days.map(d=>d<a||d>z?'<span class="sq off"></span>':square(d)).join('')}</div><p class="sub" style="padding-top:10px">${tallyText(k,'')}</p>${key()}`;
+}
+function exList(max){
+  const latest={};logged().forEach(d=>W[d].logs.forEach(l=>{if(work([l]).length)latest[l.ex]=d}));
+  const all=Object.keys(latest).sort((a,b)=>latest[b].localeCompare(latest[a])||a.localeCompare(b));
+  return{n:all.length,html:all.slice(0,max).map(ex=>{const d=latest[ex],s=work(W[d].logs.filter(l=>l.ex===ex)),c=compare(s,lastTime(ex,d)?.sets,X[ex].type);return B('ex',ex+'|'+d,`<span class="g"><b>${esc(ex)}</b><span class="v">${vIcon(c)}${c.t}</span></span><span class="val">${d===TODAY?'Today':shortDate(d)}</span>${ic('chev',16,'chev')}`,'row')}).join('')};
+}
+function lastWorkout(){
+  const d=logged().pop(),w=W[d],exs=[...new Set(w.logs.map(l=>l.ex))].filter(e=>work(w.logs.filter(l=>l.ex===e)).length&&lastTime(e,d)),b=exs.filter(e=>compare(work(w.logs.filter(l=>l.ex===e)),lastTime(e,d).sets,X[e].type).k==='beat').length;
+  return B('day',d,`<span class="g"><b>${esc(w.title||'Workout without a plan')}</b><span>${d===TODAY?'Today':longDate(d)}${w.plan?`, ${doneN(w)} of ${total(w)} sets`:''}</span><span class="v">${exs.length?vIcon({k:b?'beat':'same'})+`Beat last time on ${b} of ${plural(exs.length,'exercise')}`:vIcon({k:'first'})+'First time for every exercise'}</span></span>${ic('chev',16,'chev')}`,'row');
+}
+function vDash(){
+  const bar=topBar('');
+  if(!logged().length)return bar+`<h2 class="big1">Dashboard</h2><div class="empty">${ic('hist',46)}<b>Nothing logged yet</b><p>After your first workout, each day gets a brick here and each exercise is compared with last time.</p></div>${B('tab','today','Go to Today','wide')}`;
+  const wk=tallyText(tally(weekDates()),' this week'),L=exList(4);
+  return bar+`<h2 class="big1">Dashboard</h2><p class="sub">${wk}</p>`+
+   `<section class="sec" style="margin-top:14px">${dowHead()}<div class="grid">${weekDates().map(square).join('')}</div></section><section class="sec">${yearBlock()}</section>`+
+   secHTML('Last Workout',lastWorkout())+secHTML('Exercises',L.html+(L.n>4?B('all','',`<span class="g">All ${L.n} Exercises</span>${ic('chev',16,'chev')}`,'row act'):''));
+}
+const vCal=()=>topBar(backBtn())+`<h2 class="big1">Calendar</h2>${monthBlock()}`;
+const vAll=()=>topBar(backBtn())+`<h2 class="big1">Exercises</h2>`+secHTML('',exList(999).html);
+const dayTitle=d=>D(d).getUTCDate()+' '+MN[D(d).getUTCMonth()];
+function vDay(d){
+  const w=W[d], bar=topBar(backBtn(),d>TODAY?'':rnd('pickEx',d,'plus','Add a Log'));
+  if(!w||w.moved||(!w.logs.length&&!w.plan))return bar+`<h2 class="big1">${dayTitle(d)}</h2><p class="sub">${dayName(d)}. ${w&&w.moved?`${esc(w.title)} moved to ${dayName(w.moved)}.`:'Rest day. Nothing logged.'}</p>${w&&w.moved?B('day',w.moved,'Show '+dayName(w.moved),'wide alt'):''}`;
+  return bar+`<h2 class="big1">${dayTitle(d)}</h2><p class="sub">${dayName(d)}. ${w.plan?`${esc(w.title)}, ${d>TODAY?plural(w.plan.length,'exercise'):`${doneN(w)} of ${total(w)} sets`}`:'Workout without a plan'}</p>${figure(doneMuscles(w),'Muscles trained')}${exRows(w,d)}`;
+}
+function vEx(ex,d){
+  const all=W[d].logs.filter(l=>l.ex===ex).flatMap(l=>l.sets),now=all.filter(s=>!s.warm),L=lastTime(ex,d),t=X[ex].type,c=compare(now,L&&L.sets,t),sw=W[d].logs.find(l=>l.ex===ex&&l.insteadOf);
+  const lw=L?L.all.filter(s=>s.warm):[],nw=all.filter(s=>s.warm),bn=now.indexOf(best(now)),bl=L?L.sets.indexOf(best(L.sets)):-1;
+  const cell=(s,b)=>s?`<td class="${b?'best':''}">${s.r} × ${weight(s,t)}${b?'<small>Best set</small>':''}</td>`:'<td>–</td>';
+  let rows='';for(let i=0;i<Math.max(nw.length,lw.length);i++)rows+=`<tr class="wu"><td>Warm-up</td>${cell(nw[i])}${L?cell(lw[i]):''}</tr>`;
+  for(let i=0;i<Math.max(now.length,L?L.sets.length:0);i++)rows+=`<tr><td>${i+1}</td>${cell(now[i],i===bn)}${L?cell(L.sets[i],i===bl):''}</tr>`;
+  const early=[];let q=L;while(q&&early.length<5){early.push(q);q=lastTime(ex,q.date)}
+  return topBar(backBtn(),B('log',ex+'|'+d,'Correct','pill'))+`<h2 class="big1">${esc(ex)}</h2><p class="sub">${d===TODAY?'Today':longDate(d)}${sw?`, instead of ${low(sw.insteadOf)}`:''}</p>
+  <div class="verdict">${vIcon({...c,s:20})}<div><b>${c.t}</b><span>${esc(c.why)}</span></div></div>
+  <section class="sec"><div class="list"><table class="cmp"><tr><th>Set</th><th>${d===TODAY?'Today':shortDate(d)}</th>${L?`<th>Last time, ${shortDate(L.date)}</th>`:''}</tr>${rows}</table></div>${nw.length||lw.length?'<p>Warm-ups don’t count in the comparison.</p>':''}</section>
+  <section class="sec">${figure({[X[ex].muscle]:{n:1,of:0}},'Main muscle','Main muscle')}</section>
+  ${X[ex].check?secHTML('',checkRow(ex)):''}${early.length?secHTML('Earlier',early.map(e=>B('day',e.date,`<span class="g"><b>${shortDate(e.date)}</b><span>${esc(show(e.sets,t))}</span></span>${ic('chev',16,'chev')}`,'row')).join('')):''}`;
+}
+function vRoutine(){
+  const has=Object.keys(ROUTINE).length;
+  if(!has)return topBar('')+`<h2 class="big1">Routine</h2><div class="empty">${ic('list',46)}<b>No routine yet</b><p>Paste it from Notes or a message, the way you already write it.</p></div>${B('paste','','Paste Routine','wide')}`;
+  return topBar('',B('paste','','Paste New','pill'))+`<h2 class="big1">Routine</h2><p class="sub">Repeats every week.</p>`+
+   DN.map((n,i)=>ROUTINE[i]?secHTML(`${n}: ${esc(ROUTINE[i].title)}`,ROUTINE[i].plan.map((p,j)=>B('routineEx',i+'|'+j,`<span class="g"><b>${esc(p.ex)}</b><span>${TYPES[X[p.ex].type]}, ${low(X[p.ex].muscle)}</span></span><span class="val">${planText(p)}</span>${ic('chev',16,'chev')}`,'row')).join('')):`<section class="sec"><h3 style="padding-bottom:0">${n}: rest</h3></section>`).join('');
+}
+const VIEWS={today:vToday,dash:vDash,routine:vRoutine},PUSH={day:vDay,ex:vEx,cal:vCal,all:vAll};
+function app(){
+  const st=S.stack[S.stack.length-1], body=st?PUSH[st[0]](st[1],st[2]):VIEWS[S.tab]();
+  return statusBar('var(--ink)','inapp')+`<div class="isl"></div><div class="screen" data-scroll="${S.tab+JSON.stringify(st||'')}">${body}</div>
+  <div class="tabs" role="tablist">${[['today','Today','today'],['dash','Dashboard','hist'],['routine','Routine','list']].map(([k,l,i])=>B('tab',k,ic(i,24)+l,'',`role="tab" aria-selected="${S.tab===k}"`)).join('')}</div>${homebar('home','Go to Home Screen','var(--ink)')}`;
+}
+function welcome(){
+  return statusBar('var(--ink)','inapp')+`<div class="isl"></div><div class="welcome"><div class="card" aria-hidden="true"><div class="c1"><span>Bench press</span><span>1 of 6</span></div><div class="c2"><b>3 × 10 at 80 kg</b>${marks(0,3)}</div><div class="c3">Last time 10, 10, 8 at 80 kg</div><div class="go">Done as Planned</div></div>
+  <h2>${lead==='voice'?'Tell Siri what you did':'Log with one tap'}</h2><p>${lead==='voice'?'Or tap once on your Lock Screen when it went as planned.':'Tap once on your Lock Screen when it went as planned, or tell Siri what you did.'} PrepLog shows whether you beat last time.</p><div class="end">${B('paste','','Paste Routine','wide')}${B('skipWelcome','','Not Now','wide alt')}</div></div>${homebar('home','Go to Home Screen','var(--ink)')}`;
+}
+
+/* ---------- Sheets ---------- */
+const head=(l,t,r)=>`<header>${l||'<span></span>'}<h2>${t}</h2>${r||'<span></span>'}</header>`;
+const cancel=(t='Cancel')=>B('close','',t,'pill');
+function stepper(f,v,ph,label){return`<span class="step">${B('bump',f+'|-1',ic('minus',18),'',`aria-label="Less ${label}"`)}<input inputmode="decimal" data-i="${f}" value="${v??''}" placeholder="${ph}" aria-label="${label}"><em>${label==='reps'?'reps':label==='weight'?S.sheet.u:''}</em>${B('bump',f+'|1',ic('plus',18),'',`aria-label="More ${label}"`)}</span>`}
+function openLog(v,o={}){
+  let[ex,date]=String(v).split('|');date=date||TODAY;S.menu=null;
+  let w=W[date];const t=X[ex].type,p=w&&w.plan&&w.plan.find(p=>p.ex===(o.insteadOf||ex)),ls=w?w.logs.filter(l=>l.ex===ex):[],old=ls.flatMap(l=>l.sets);
+  let sets,filled=false;
+  if(old.length)sets=clone(old);
+  else{filled=true;const L=lastTime(ex,date),n=p?p.sets:L?L.sets.length:3;
+    const q=p&&!o.insteadOf?planned(w,p,date):null;
+    sets=q&&q.sets?q.sets:Array.from({length:n},(_,i)=>{const l=L&&(L.sets[i]||L.sets[L.sets.length-1]);return S2(l?l.w:t==='bw'?0:null,l?l.r:p?p.lo:10,l?l.u:S.unit)})}
+  const f=best(sets.filter(s=>!s.warm&&s.w!=null))||sets[0];
+  S.sheet={k:'log',ex,date,t,u:f.u,mode:f.w>0?'add':f.w<0?'help':'none',sets:sets.map(s=>({...s,w:s.w==null?null:Math.abs(s.w)})),old:old.length>0,filled,insteadOf:o.insteadOf||(ls.find(l=>l.insteadOf)||{}).insteadOf||'',isNew:true,planned:!!(w&&w.plan&&w.plan.some(q=>q.ex===ex)),root:o.root||null};
+}
+function logOK(s){return s.sets.length&&s.sets.every(q=>q.r>0&&Number.isInteger(+q.r)&&((s.t==='bw'&&s.mode==='none')||(q.w!=null&&q.w!==''&&+q.w>0)))}
+function shLog(s){
+  const noW=s.t==='bw'&&s.mode==='none', wl=s.t==='bw'?(s.mode==='add'?'Added '+s.u:s.mode==='help'?'Assistance '+s.u:''):s.t==='db'?s.u+' each':s.u;
+  const row=(q,i,n)=>`<div class="srow" ${noW?'style="grid-template-columns:44px 1fr"':''}>${B('setMenu',i,(q.warm?'W':n)+ic('ud',13),'n',`aria-label="${q.warm?'Warm-up':'Set '+n}, options"`)}${noW?'':stepper('w.'+i,q.w==null?'':num(q.w),s.u,'weight')}${stepper('r.'+i,q.r,'reps','reps')}</div>`;
+  const hd=`<div class="shead" aria-hidden="true" ${noW?'style="grid-template-columns:44px 1fr"':''}><span>Set</span>${noW?'':`<span>${wl}</span>`}<span>Reps</span></div>`;
+  let n=0;const wu=s.sets.map((q,i)=>q.warm?row(q,i,0):'').join(''),wk=s.sets.map((q,i)=>q.warm?'':row(q,i,++n)).join('');
+  const w=W[s.date],open=((w&&w.plan)||[]).filter(p=>!itemN(w,p)||s.insteadOf===p.ex);
+  const foot={bar:'Total weight, plates only. 40 on each side is 80.',db:'The weight of one dumbbell.',bw:'Never includes what you weigh.'}[s.t];
+  return head(s.root?rnd('sheetBack','','back','Back'):cancel(),esc(s.ex),B('saveLog','','Save','pill main',logOK(s)?'':'disabled'))+`<div class="body" data-scroll="log">
+  ${s.planned&&!s.old?secHTML('',B('swap','',`${ic('swap',20)}<span class="g">Swap Exercise</span>`,'row act')):!s.planned&&open.length?secHTML('',`<div class="row"><span class="g">Instead of</span>${sel('insteadOf','',[['','Nothing (extra)'],...open.map(p=>[p.ex,p.ex])],s.insteadOf,'Instead of')}</div>`,s.insteadOf?`Ticks off ${low(s.insteadOf)} in today’s plan.`:'Saved as an extra, outside the plan.'):''}
+  ${s.t==='bw'?`<section class="sec"><div class="seg" role="group" aria-label="Weight">${[['none','No Weight'],['add','Added'],['help','Assisted']].map(([k,l])=>B('mode',k,l,'',`aria-pressed="${s.mode===k}"`)).join('')}</div></section>`:''}
+  ${wu?`<section class="sec"><h3>Warm-ups</h3><div class="list">${hd}${wu}</div><p>Don’t count towards the plan or last time.</p></section>`:''}
+  <section class="sec"><h3>Working Sets</h3><div class="list">${hd}${wk}</div><p>${foot}${s.filled?' Filled in from your plan and last time. Nothing is saved until you tap Save.':''}</p></section>
+  ${secHTML('',B('addSet','work',ic('plus',20)+'<span class="g">Add Set</span>','row act')+B('addSet','warm',ic('plus',20)+'<span class="g">Add Warm-up</span>','row act'))}
+  ${noW?'':`<section class="sec"><div class="seg" role="group" aria-label="Unit">${['kg','lb'].map(k=>B('unit',k,k,'',`aria-pressed="${s.u===k}"`)).join('')}</div></section>`}
+  ${s.old?secHTML('',B('askDelete','',ic('trash',20)+'<span class="g">Delete Log</span>','row del'),s.date<TODAY?'Changing an old log also updates the comparisons that used it.':''):''}</div>`;
+}
+function shPick(s){
+  const w=W[s.date],q=s.q.trim().toLowerCase(),hit=n=>n.toLowerCase().includes(q),row=n=>B('picked',n,`<span class="g"><b>${esc(n)}</b><span>${TYPES[X[n].type]}</span></span>${ic('chev',16,'chev')}`,'row');
+  const open=s.swapFor?[]:((w&&w.plan)||[]).filter(p=>!itemN(w,p)).map(p=>p.ex).filter(hit),rest=Object.keys(X).filter(n=>n!==s.swapFor&&!open.includes(n)&&hit(n)).sort(),exact=Object.keys(X).some(n=>n.toLowerCase()===q);
+  return head(s.swapFor?rnd('sheetBack','','back','Back'):cancel(),s.swapFor?'Swap Exercise':'Add a Log')+`<div class="body" data-scroll="pick">${s.swapFor?`<p class="sub" style="padding:6px 16px 8px">Instead of ${low(esc(s.swapFor))}</p>`:''}<div class="list" style="margin-top:8px"><div class="row"><span style="color:var(--ink2)">${ic('search',20)}</span><input class="field" style="text-align:left" data-i="q" value="${esc(s.q)}" placeholder="Search or add an exercise" aria-label="Search or add an exercise"><button type="button" class="tipx" data-a="clearQ" aria-label="Clear text">${ic('x',16)}</button></div></div><div id="hits">${pickHits(open,rest,q,exact,row,s)}</div></div>`;
+}
+const pickHits=(open,rest,q,exact,row,s)=>(!exact?secHTML('',B('newEx',s.q,ic('plus',20)+`<span class="g">${q?`New Exercise: ${esc(s.q.trim())}`:'New Exercise'}</span>`,'row act')):'')+(open.length?secHTML('Left in the Plan',open.map(row).join('')):'')+(rest.length?secHTML('Exercises',rest.map(row).join('')):'');
+function exFields(f,locked){return`<div class="row"><span>Weight type</span><span class="g"></span>${locked?`<span class="val">${TYPES[f.type]}</span>`:sel('ftype','',Object.entries(TYPES),f.type,'Weight type')}</div><div class="row"><span>Main muscle</span><span class="g"></span>${sel('fmuscle','',[...(f.muscle?[]:[['','Choose']]),...MUSCLES.map(m=>[m,m])],f.muscle||'','Main muscle')}</div>`}
+function shNew(s){return head(rnd('sheetBack','','back','Back'),'New Exercise',B('saveNew','','Next','pill main',s.f.name.trim()&&s.f.muscle?'':'disabled'))+`<div class="body">${secHTML('',`<div class="row"><span>Name</span><input class="field" data-i="fname" value="${esc(s.f.name)}" placeholder="Machine row" aria-label="Name"></div>${exFields(s.f)}`,'The weight type decides how its weight is counted.')}</div>`}
+function shItem(s){
+  const fixed=locked(s.f.name);if(fixed)s.f.type=X[known(s.f.name)].type;
+  const f=s.f,ok=f.name.trim()&&f.muscle&&f.sets>0&&f.lo>0&&f.hi>=f.lo, line=(l,h)=>`<div class="row"><span class="g">${l}</span><span style="width:150px">${h}</span></div>`;
+  return head(s.root?rnd('sheetBack','','back','Back'):cancel(),s.fix!=null?'Fix Line':'Exercise',B('saveItem','',s.root?'Done':'Save','pill main',ok?'':'disabled'))+`<div class="body" data-scroll="item">${s.fix!=null?`<p class="sub" style="padding:8px 16px 0">You pasted “${esc(s.line)}”.</p>`:''}
+  ${secHTML('',`<div class="row"><span>Name</span><input class="field" data-i="fname" value="${esc(f.name)}" aria-label="Name" ${fixed&&!s.root?'readonly':''}></div>`+exFields(f,fixed),fixed?'The weight type is fixed once an exercise has logs, because changing it would change what those logs mean. To count it differently, add it as a new exercise.':'')}
+  ${secHTML('Plan',line('Sets',stepper('f.sets',f.sets,'0','sets'))+line('Reps, from',stepper('f.lo',f.lo,'0','lowest reps'))+line('Reps, to',stepper('f.hi',f.hi,'0','highest reps')),'Use the same number twice for fixed reps.')}
+  ${secHTML('Starting Weight',line(f.u+(f.type==='db'?' each':''),stepper('f.start',f.start??'','None','starting weight')),'Optional. Used until this exercise has a last time.')}
+  ${s.root?'':'<p class="sub" style="padding:16px 16px 0;font-size:calc(13*var(--p))">Changes start with the next workout. Old days keep the plan they had.</p>'}</div>`;
+}
+/* Paste: a small rule-based reader, so your own text works here too */
+const SAMPLE=`Monday: Legs
+Squat 3x5 100 kg
+Leg press 3x10
+Romanian deadlift 3x8-10
+Calf raise 4x12
+
+Tuesday: Shoulders and arms
+Dumbbell shoulder press 3x8-12
+Lateral raise 3x12
+Dumbbell curl 3x10
+Triceps pushdown 3x12
+Pull-up 2x8
+
+Thursday: Chest and back
+Bench press 3x10 80 kg
+Seated row, three sets of ten
+Incline dumbbell press 3x8-12 30 kg
+Lat pulldown 4x10
+Pull-up 3x8
+Cable fly 3x12
+
+Saturday: Full body
+Deadlift 3x5
+Hip thrust 3x8
+Leg curl 3x12
+Dip 3x8-10
+Abs if there's time`;
+const GUESS=[[/calf/,'Calves'],[/hip thrust|glute/,'Glutes'],[/romanian|leg curl|hamstring/,'Hamstrings'],[/squat|leg|lunge/,'Quads'],[/bench|chest|fly|incline|push-?up/,'Chest'],[/row|pull-?up|chin|pulldown|deadlift|back/,'Back'],[/tricep|dip|pushdown|skull/,'Triceps'],[/shoulder|lateral|overhead|delt|raise/,'Shoulders'],[/curl|bicep/,'Biceps'],[/ab|crunch|plank/,'Abs']];
+function guess(name){const n=name.toLowerCase(),known=Object.keys(X).find(k=>k.toLowerCase()===n);if(known)return{name:known,...X[known]};
+  return{name,type:/dumbbell|\bdb\b|lateral raise|hammer/.test(n)?'db':/pull-?up|chin-?up|push-?up|\bdips?\b|plank|crunch/.test(n)?'bw':'bar',muscle:(GUESS.find(g=>g[0].test(n))||[])[1]||''}}
+function read(text,ai){
+  const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fifteen:15,twenty:20};let day=null;const days={},bad=[];
+  text.split('\n').forEach(raw=>{const line=raw.trim();if(!line)return;let s=line;
+    const h=s.match(/^(mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|satur|sat|sun)(?:day)?\b\s*[:\-–,]?\s*(.*)$/i);
+    if(h){day=DN.findIndex(d=>d.toLowerCase().startsWith(h[1].slice(0,3).toLowerCase()));if(!/^rest/i.test(h[2]))days[day]={title:h[2]||DN[day],items:[]};else day=null;return}
+    if(ai)s=s.replace(/\b[a-z]+\b/gi,w=>NUM[w.toLowerCase()]??w).replace(/(\d+)\s*sets?\s*(?:of|x)\s*/i,'$1x');
+    const m=s.match(/^(.*?)[\s,:]*(\d+)\s*[x×]\s*(\d+)(?:\s*[-–]\s*(\d+))?(.*)$/i);
+    if(!m||!m[1].trim()||day==null){bad.push({line,day,why:day==null?'No day above this line.':'No sets and reps found.'});return}
+    const w=m[5].match(/(\d+(?:[.,]\d+)?)\s*(kg|kilos?|lbs?|pounds?)?/i),g=guess(m[1].replace(/[,:\-–\s]+$/,'').trim());
+    days[day].items.push({...g,sets:+m[2],lo:+m[3],hi:+(m[4]||m[3]),start:w?+w[1].replace(',','.'):null,u:w&&w[2]?(/^k/i.test(w[2])?'kg':'lb'):S.unit})});
+  Object.keys(days).forEach(k=>{if(!days[k].items.length&&!bad.some(b=>b.day==k))delete days[k]});
+  return{days,bad};
+}
+function shPaste(s){return head(cancel(),'Paste Routine',B('readIt','','Next','pill main',s.text.trim()?'':'disabled'))+`<div class="body"><textarea class="txt" style="margin-top:8px" data-i="text" aria-label="Your routine" placeholder="Monday: Legs&#10;Squat 3x5 100 kg&#10;Leg press 3x10">${esc(s.text)}</textarea>${B('fillPaste','',ic('paste',20)+'Paste','wide alt')}<p class="sub" style="padding:14px 16px 0;font-size:calc(15*var(--p))">${S.ai?'Apple Intelligence reads this on your iPhone. Write it any way you like.':'Write the day first, then one exercise per line, like “Squat 3x5 100 kg”.'} You check the result before it’s saved.</p></div>`}
+function shReading(){return head(rnd('sheetBack','','back','Back'),'Check Routine')+`<div class="body"><div class="empty" role="status"><div class="spin"></div><b>Reading your routine</b><p>This happens on your iPhone.</p></div></div>`}
+function shCheck(s){
+  const d=s.draft,ks=Object.keys(d.days),n=ks.reduce((a,k)=>a+d.days[k].items.length,0),un=ks.flatMap(k=>d.days[k].items).filter(i=>!i.muscle).length,ok=!d.bad.length&&!un&&n;
+  return head(rnd('sheetBack','','back','Back'),'Check Routine',B('saveRoutine','','Save','pill main',ok?'':'disabled'))+`<div class="body" data-scroll="check"><p class="sub" style="padding:6px 16px 0">${plural(ks.length,'day')}, ${plural(n,'exercise')}. Check each weight type and main muscle.${ks.some(k=>d.days[k].items.some(i=>locked(i.name)))?' Exercises with logs keep their weight type.':''}</p>
+  ${s.fell?'<div class="info">Apple Intelligence couldn’t read this, so PrepLog used its own simple rules. Lines it isn’t sure about are listed first.</div>':''}
+  ${d.bad.length?`<section class="sec"><h3>Fix Before Saving</h3>${d.bad.map((b,i)=>`<div class="fix"><b>${esc(b.line)}</b><p>${b.why}</p><div>${b.day!=null?B('fixLine',i,'Add Sets and Reps'):''}${B('dropLine',i,'Leave Out')}</div></div>`).join('')}</section>`:''}
+  ${ks.map(k=>`<section class="sec"><h3>${DN[k]}: ${esc(d.days[k].title)}</h3><div class="list">${d.days[k].items.map((p,j)=>`<div class="item">${B('editItem',k+'|'+j,`<b>${esc(p.name)}</b><span>${planText(p)}${p.start!=null?`, ${weight({w:p.start,u:p.u},p.type)}`:''}</span>`,'top')}<div class="two">${locked(p.name)?`<span class="fixed">${TYPES[p.type]}</span>`:sel('ctype',p.name,Object.entries(TYPES),p.type,'Weight type of '+p.name)}${sel('cmuscle',p.name,[...(p.muscle?[]:[['','Choose muscle']]),...MUSCLES.map(m=>[m,m])],p.muscle,'Main muscle of '+p.name)}</div></div>`).join('')}</div></section>`).join('')}
+  ${S.asked?'':secHTML('',`<div class="row"><span class="g">Nudge at ${S.nudgeAt}</span>${B('tog','nudge','<i></i>','tog',`role="switch" aria-checked="${S.nudge}" aria-label="Nudge"`)}</div>`,'One silent notification on a planned day with nothing logged. iOS asks for your permission after you save.')}</div>`;
+}
+function mergePlans(a,b){const o=clone(a);b.forEach(p=>{const q=o.find(x=>x.ex===p.ex);q?q.sets=Math.max(q.sets,p.sets):o.push(clone(p))});return o}
+function shMove(s){
+  const src=W[s.from],t=s.to,tw=t&&W[t],mg=tw&&tw.plan&&!tw.moved,plan=t?(mg?mergePlans(tw.plan,src.plan):src.plan):null,both=mg?src.plan.filter(p=>tw.plan.some(q=>q.ex===p.ex)):[];
+  return head(cancel(),'Move Day',B('saveMove','',mg?'Merge':'Move','pill main',t?'':'disabled'))+`<div class="body" data-scroll="move">${secHTML(`${esc(src.title)}, from ${dayName(s.from)} to`,weekDates().filter(d=>d>=TODAY&&d!==s.from&&!(W[d]&&W[d].logs.length&&!W[d].plan)).map(d=>{const w=W[d],pl=w&&w.plan&&!w.moved;return B('moveTo',d,`<span class="g"><b>${d===TODAY?'Today':dayName(d)}</b><span>${pl?'Merge with '+esc(low(w.title)):'Rest day'}</span></span><span style="color:var(--tint);width:22px">${t===d?ic('check'):''}</span>`,'row',`aria-pressed="${t===d}"`)}).join(''),'This week only. Your routine stays the same.')}
+  ${plan?secHTML(`${t===TODAY?'Today':dayName(t)} becomes ${plural(plan.length,'exercise')}, ${plan.reduce((a,p)=>a+p.sets,0)} sets`,plan.map(p=>{const dup=both.some(b=>b.ex===p.ex);return`<div class="row"><span class="g"><b>${esc(p.ex)}</b>${dup?`<span>In both days. Kept once, with the higher number of sets.</span>`:''}</span><span class="val">${planText(p)}</span></div>`}).join('')):''}</div>`;
+}
+function shStart(s){return head(cancel(),'Start Later',B('saveStart','','Set','pill main'))+`<div class="body">${secHTML('',`<div class="row"><span class="g">Time today</span>${sel('at','',TIMES.filter(t=>t[0]>S.time),s.at,'Time today')}</div>`,'The card appears on your Lock Screen then, with an alert.')}</div>`}
+function shSettings(){
+  return head(rnd('close','','x','Close'),'Settings')+`<div class="body">${S.denied?`<section class="sec"><div class="fix"><b>Notifications are off</b><p>The nudge can’t appear until you allow notifications for PrepLog in iOS Settings.</p><div>${B('allowIOS','','Open iOS Settings')}</div></div></section>`:''}
+  ${secHTML('Nudge',`<div class="row"><span class="g">Nudge when nothing is logged</span>${B('tog','nudge','<i></i>','tog',`role="switch" aria-checked="${S.nudge&&!S.denied}" aria-label="Nudge when nothing is logged" ${S.denied?'disabled':''}`)}</div>`+(S.nudge&&!S.denied?`<div class="row"><span class="g">Time</span>${sel('nudgeAt','',TIMES,S.nudgeAt,'Nudge time')}</div>`:''),'One silent notification on planned days. Never on rest or moved days. If you planned to start later than this, it comes 2 hours after that start.')}
+  <section class="sec"><h3>Main Unit</h3><div class="seg" role="group" aria-label="Main unit">${[['kg','Kilos'],['lb','Pounds']].map(([k,l])=>B('mainUnit',k,l,'',`aria-pressed="${S.unit===k}"`)).join('')}</div><p>Used when you don’t say a unit. Set from your iPhone’s region. Weights already logged stay as you said them.</p></section>
+  ${secHTML('Data',B('export','',ic('share',20)+'<span class="g">Export CSV</span>','row act'),'One file with every log. It stays on your iPhone until you share it.')}</div>`;
+}
+function shShare(){const n=Object.values(W).flatMap(w=>w.logs).flatMap(l=>l.sets).length;return head(rnd('settings','','back','Back'),'Export CSV')+`<div class="body">${n?secHTML('',`<div class="row">${ic('list',26)}<span class="g"><b>PrepLog ${TODAY}.csv</b><span>${plural(n,'set')}</span></span></div>`)+secHTML('',['Save to Files','AirDrop','Mail'].map(l=>B('shared',l,`<span class="g">${l}</span>`,'row')).join(''),'This is the standard iOS share sheet.'):`<div class="empty"><b>Nothing to export yet</b><p>The file is ready after your first log.</p></div>`}</div>`}
+function shChk(s){return head(cancel(),esc(s.f.name),B('saveCheck','','Save','pill main',s.f.muscle?'':'disabled'))+`<div class="body">${secHTML('',exFields(s.f),'Siri added this exercise, so the app guessed both. After you save, the weight type stays fixed, because its logs depend on it.')}</div>`}
+const SH={reading:shReading,chk:shChk,log:shLog,pick:shPick,newEx:shNew,item:shItem,paste:shPaste,check:shCheck,move:shMove,start:shStart,settings:shSettings,share:shShare};
+
+/* ---------- Render ---------- */
+const $=s=>document.querySelector(s);let scroll={},hadSheet=false;
+function render(){
+  const ph=$('#phone');ph.querySelectorAll('[data-scroll]').forEach(e=>scroll[e.dataset.scroll]=e.scrollTop);
+  let h=S.view==='lock'?lock():S.view==='home'?home():S.welcome?welcome():app();
+  if(S.view==='app'){
+    if(S.sheet)h+=`<div class="shade" data-a="shade"></div><div class="sheet ${['start','settings','share'].includes(S.sheet.k)?'half':''} ${hadSheet?'':'new'}" role="dialog" aria-modal="true" style="${['start','settings','share'].includes(S.sheet.k)?'min-height:420px':''}">${['start','settings','share'].includes(S.sheet.k)?'<div class="grab" aria-hidden="true"></div>':''}${SH[S.sheet.k](S.sheet)}</div>`;
+    if(S.menu)h+=`<div class="shade" style="background:none;z-index:49" data-a="closeMenu"></div><div class="menu" role="menu" style="${S.menu.pos}">${S.menu.items.map(([a,v,i,l,c])=>B(a,v,ic(i,20)+l,c||'','role="menuitem"')).join('')}</div>`;
+    if(S.alert&&S.alert.sheet)h+=`<div class="shade" style="z-index:51" data-a="noAlert"></div><div class="asheet" role="alertdialog" aria-modal="true"><p>${esc(S.alert.t)}</p>${S.alert.btns.map(([a,v,l,st])=>B(a,v,l,'',st?`style="${st}"`:'')).join('')}</div>`;
+    else if(S.alert)h+=`<div class="shade" style="z-index:51"></div><div class="alert ${S.alert.btns.length<2?'one':''}" role="alertdialog" aria-modal="true"><b>${esc(S.alert.t)}</b><p>${esc(S.alert.m)}</p><div>${S.alert.btns.map(([a,v,l,st])=>B(a,v,l,'',st?`style="${st}"`:'')).join('')}</div></div>`;
+  }
+  hadSheet=!!S.sheet&&S.view==='app';ph.className='phone'+(big?' big':'');ph.innerHTML=h;
+  ph.querySelectorAll('[data-scroll]').forEach(e=>e.scrollTop=scroll[e.dataset.scroll]||0);
+  const sc=ph.querySelector('.screen'),bt=sc&&sc.querySelector('.big1');if(bt){const tt=sc.querySelector('.bar .st');tt.textContent=bt.textContent;tt.classList.toggle('long',bt.textContent.length>30);const up=()=>sc.classList.toggle('up',sc.scrollTop>44);sc.onscroll=up;up()}
+  document.documentElement.dataset.theme=theme;
+  $('#tools').innerHTML=[['theme','light','Light',theme==='light'],['theme','dark','Dark',theme==='dark'],['text','','Text at 200%',big]].map(([a,v,l,p])=>B(a,v,l,'',`aria-pressed="${p}"`)).join('')+B('go','lock','Lock iPhone')+B('go','home','Home Screen')+B('size','','Actual size','',`aria-pressed="${actual}"`);
+  const grp=(l,a,cur,o)=>`<div class="grp" role="group" aria-label="${l}">${o.map(([v,t])=>B(a,v,t,'',`aria-pressed="${cur===v}"`)).join('')}</div>`;
+  $('#opts').innerHTML=grp('Gym test result','lead',lead,[['voice','Voice first'],['card','Card first']]);fit();
+  document.querySelectorAll('#side button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===current));$('#jump').value=current;
+}
+
+/* The phone is 393 x 852 points. It shrinks only when the window is too short, and never below 62%. */
+let zoom=1;
+function fit(){zoom=actual?1:Math.min(1,Math.max(.62,(innerHeight-$('#ctl').offsetHeight-24)/876));$('#frame').style.zoom=zoom}
+addEventListener('resize',fit);history.scrollRestoration='manual';
+
+/* ---------- Actions ---------- */
+const closeAll=()=>{S.sheet=S.menu=S.alert=null};
+const A={
+  theme:v=>theme=v,size:()=>actual=!actual,text:()=>big=!big,jump:v=>jump(v),
+  go:v=>{closeAll();S.siri=null;S.nudgeShown=false;S.aod=false;S.view=v;S.island=v==='home'&&cardData()?'compact':null},
+  openApp:()=>{S.view='app'},
+  openCard:()=>{const c=cardData();S.view='app';S.tab='today';S.stack=[];closeAll();S.siri=null;if(c&&c.k==='go')openLog(c.ex)},
+  openNudge:()=>{S.view='app';S.tab='today';S.stack=[];S.nudgeShown=false},
+  done:tapDone,addWeight:()=>{A.openCard()},
+  tab:v=>{S.tab=v;S.stack=[]},back:()=>S.stack.pop(),day:v=>{S.tab==='today'&&!S.stack.length?S.stack=[['day',v]]:S.stack.push(['day',v])},ex:v=>{const[e,d]=v.split('|');S.stack.push(['ex',e,d]);S.hit=null},
+  month:v=>S.month=mAdd(S.month,+v),all:()=>S.stack.push(['all']),
+  /* Which month was tapped; from the keyboard or VoiceOver, the last one in the row */
+  yearTap:(v,b,e)=>{const[s0,a,z,half]=v.split('|'),q=b.querySelector('svg').getBoundingClientRect(),n=z-a,c=e.detail?Math.max(0,Math.min(n-1,Math.floor((e.clientX-q.left)/q.width*(+half+.5)))):n-1;
+    const m=add(s0,(+a+c)*7+6).slice(0,7),f=startDay().slice(0,7),l=TODAY.slice(0,7);S.month=m<f?f:m>l?l:m;S.stack.push(['cal'])},
+  lead:v=>lead=v,
+  tip:()=>S.tip=false,
+  menu:()=>S.menu={pos:'top:104px;right:16px',items:[...(today().logs.length?[]:[['move',TODAY,'move','Move or Merge Day…']]),...(S.started?[['hideCard','','hide','Hide Card']]:today().logs.length?[['showCard','','hide','Show Card']]:[['startLater','','clock','Start Later…']])]},
+  closeMenu:()=>S.menu=null,hideCard:()=>{S.started=false;S.menu=null},
+  showCard:()=>{S.started=true;S.menu=null},start:()=>{S.started=true;S.startAt=null;S.saved=null},startLater:()=>{S.menu=null;S.sheet={k:'start',at:'18:30'}},saveStart:()=>{S.startAt=S.sheet.at;S.sheet=null},
+  /* Cancel, or tapping outside: unsaved changes are never lost without asking */
+  close:()=>{let d=false;for(let s=S.sheet;s;s=s.root)d=d||s.dirty;if(d)S.alert={sheet:true,t:'Your changes haven’t been saved.',btns:[['discard','','Discard Changes','color:var(--red)'],['noAlert','','Keep Editing']]};else S.sheet=null},
+  shade:()=>A.close(),discard:()=>{S.alert=null;S.sheet=null},clearQ:()=>S.sheet.q='',
+  log:v=>openLog(v),pickEx:d=>S.sheet={k:'pick',date:d,q:''},
+  swap:()=>S.sheet={k:'pick',date:S.sheet.date,q:'',swapFor:S.sheet.ex,root:S.sheet},
+  sheetBack:()=>S.sheet=S.sheet.root,
+  picked:n=>{const s=S.sheet;openLog(n+'|'+s.date,{insteadOf:s.swapFor,root:s})},
+  newEx:v=>S.sheet={k:'newEx',root:S.sheet,f:{...guess(v.trim()),name:v.trim()}},
+  saveNew:()=>{const s=S.sheet,t=s.f.name.trim(),n=t.charAt(0).toUpperCase()+t.slice(1);X[n]=X[n]||{type:s.f.type,muscle:s.f.muscle};openLog(n+'|'+s.root.date,{insteadOf:s.root.swapFor,root:s.root})},
+  mode:v=>S.sheet.mode=v,unit:v=>S.sheet.u=v,
+  addSet:v=>{const s=S.sheet,l=s.sets.filter(q=>v==='warm'?q.warm:!q.warm).pop()||{w:s.sets[0]&&s.sets[0].w?Math.round(s.sets[0].w/5)*2.5:null,r:10};const n={...l,u:s.u,warm:v==='warm'};v==='warm'?s.sets.splice(s.sets.filter(q=>q.warm).length,0,n):s.sets.push(n)},
+  setMenu:(i,e)=>{const q=S.sheet.sets[i],r=e.getBoundingClientRect(),p=$('#phone').getBoundingClientRect(),y=Math.min((r.bottom-p.top)/zoom,720);S.menu={pos:`top:${y}px;left:24px`,items:[['setWarm',i,'swap',q.warm?'Make Working Set':'Make Warm-up'],['setDel',i,'trash','Delete Set','del']]}},
+  setWarm:i=>{const s=S.sheet,q=s.sets.splice(i,1)[0];q.warm=!q.warm;s.sets.splice(s.sets.filter(x=>x.warm).length,0,q);S.menu=null},setDel:i=>{S.sheet.sets.splice(i,1);S.menu=null},
+  bump:v=>{const[f,d]=v.split('|'),s=S.sheet,[k,i]=f.split('.');if(k==='f'){const step=i==='start'?2.5:1,x=Math.max(0,(+s.f[i]||0)+d*step);s.f[i]=i==='start'&&!x?null:x;if(i==='lo'&&s.f.hi<x)s.f.hi=x;if(i==='hi'&&s.f.lo>x)s.f.lo=x;return}
+    const step=k==='r'?1:s.u==='lb'?5:s.t==='db'?2:2.5;setVal(k,+i,Math.max(k==='r'?1:0,(+s.sets[i][k]||0)+d*step))},
+  saveLog:()=>{const s=S.sheet,sg=s.t==='bw'?(s.mode==='none'?0:s.mode==='help'?-1:1):1,sets=s.sets.map(q=>S2(sg*(+q.w||0),+q.r,s.u,q.warm));let w=W[s.date];if(!w)w=W[s.date]={title:null,plan:null,logs:[]};
+    w.logs=w.logs.filter(l=>l.ex!==s.ex);const l={ex:s.ex,sets};if(s.insteadOf)l.insteadOf=s.insteadOf;w.logs.push(l);S.sheet=null;if(s.date===TODAY){S.started=true;S.saved=l;S.hit=s.ex}},
+  askDelete:()=>S.alert={sheet:true,t:`${S.sheet.ex}, ${plural(S.sheet.sets.length,'set')} ${S.sheet.date===TODAY?'from today':'from '+longDate(S.sheet.date)}`,btns:[['delLog','','Delete Log','color:var(--red)'],['noAlert','','Cancel']]},
+  noAlert:()=>S.alert=null,delLog:()=>{const s=S.sheet;W[s.date].logs=W[s.date].logs.filter(l=>l.ex!==s.ex);if(S.saved&&S.saved.ex===s.ex)S.saved=null;closeAll();S.stack=S.stack.filter(x=>x[0]!=='ex')},
+  paste:()=>{S.sheet={k:'paste',text:''};S.view='app';if(S.welcome){S.welcome=false;S.tab='routine'}},fillPaste:()=>S.sheet.text=SAMPLE,
+  readIt:()=>{const p=S.sheet,go=()=>S.sheet={k:'check',root:p,draft:read(p.text,S.ai)};if(!S.ai)return go();const w=S.sheet={k:'reading',root:p};setTimeout(()=>{if(S.sheet===w&&!w.hold){go();render()}},1100)},
+  dropLine:i=>S.sheet.draft.bad.splice(i,1),
+  fixLine:i=>{const b=S.sheet.draft.bad[i],g=guess(b.line);S.sheet={k:'item',root:S.sheet,fix:+i,line:b.line,f:{...g,name:b.line,sets:3,lo:10,hi:10,start:null,u:S.unit}}},
+  editItem:v=>{const[k,j]=v.split('|');S.sheet={k:'item',root:S.sheet,at:[k,+j],f:{...S.sheet.draft.days[k].items[j]}}},
+  routineEx:v=>{const[k,j]=v.split('|'),p=ROUTINE[k].plan[j];S.sheet={k:'item',at:[k,+j],f:{...p,name:p.ex,...X[p.ex]}}},
+  saveItem:()=>{const s=S.sheet,f=keepType({...s.f,name:s.f.name.trim()});if(s.root){const d=s.root.draft;if(s.fix!=null){d.days[d.bad[s.fix].day].items.push(f);d.bad.splice(s.fix,1)}else d.days[s.at[0]].items[s.at[1]]=f;sync(d,f.name,f);S.sheet=s.root}
+    else{X[f.name]={type:f.type,muscle:f.muscle};ROUTINE[s.at[0]].plan[s.at[1]]={ex:f.name,sets:f.sets,lo:f.lo,hi:f.hi,start:f.start,u:f.u};S.sheet=null}},
+  saveRoutine:()=>{const d=S.sheet.draft;ROUTINE={};Object.keys(d.days).forEach(k=>{ROUTINE[k]={title:d.days[k].title,plan:d.days[k].items.map(p=>{keepType(p);X[p.name]={type:p.type,muscle:p.muscle};return{ex:p.name,sets:p.sets,lo:p.lo,hi:p.hi,start:p.start,u:p.u}})}});
+    weekDates().filter(x=>x>=TODAY).forEach(x=>{const r=ROUTINE[dow(x)],w=W[x];if(w&&w.logs.length)return;if(r)W[x]={title:r.title,plan:clone(r.plan),logs:[]};else delete W[x]});
+    S.noRoutine=false;S.sheet=null;S.tab='routine';S.stack=[];scroll={};if(!S.asked){S.asked=true;if(S.nudge)askIOS()}},
+  perm:v=>{S.denied=v==='no';S.alert=null;if(S.denied)S.nudge=false},allowIOS:()=>S.alert=outside('This opens the iOS Settings app.'),
+  checkEx:n=>S.sheet={k:'chk',f:{name:n,type:X[n].type,muscle:X[n].muscle}},saveCheck:()=>{const f=S.sheet.f;X[f.name]={type:f.type,muscle:f.muscle};S.sheet=null},
+  move:d=>{S.menu=null;S.sheet={k:'move',from:d,to:d<TODAY&&today()&&today().plan&&!today().moved?TODAY:null}},moveTo:d=>S.sheet.to=d,
+  saveMove:()=>{const{from,to}=S.sheet,s=W[from],t=W[to];W[to]=t&&t.plan&&!t.moved?{title:t.title+', '+low(s.title),plan:mergePlans(t.plan,s.plan),logs:t.logs}:{title:s.title,plan:clone(s.plan),logs:[]};s.moved=to;S.sheet=null;S.rest=false},
+  settings:()=>S.sheet={k:'settings'},tog:k=>{S[k]=!S[k]},mainUnit:v=>S.unit=v,export:()=>S.sheet={k:'share'},shared:v=>S.alert=outside(v+' is part of iOS.'),
+  skipWelcome:()=>S.welcome=false
+};
+const outside=m=>({t:'Not part of this mockup',m,btns:[['noAlert','','OK']]});
+const askIOS=()=>S.alert={t:'“PrepLog” Would Like to Send You Notifications',m:'Notifications may include alerts, sounds, and icon badges. These can be configured in Settings.',btns:[['perm','no','Don’t Allow'],['perm','yes','Allow']]};
+function sync(d,name,v){Object.values(d.days).forEach(x=>x.items.forEach(p=>{if(p.name===name){p.type=v.type;p.muscle=v.muscle}}))}
+/* The first weight typed also fills the sets that are still empty */
+function setVal(k,i,v){const s=S.sheet.sets;s[i][k]=v;if(k==='w'&&v>0&&!s[i].warm)s.forEach(q=>{if(!q.warm&&(q.w==null||q.w===''||q.auto)&&q!==s[i]){q.w=v;q.auto=true}});delete s[i].auto}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(held){held=false;return}const r=A[b.dataset.a];if(!['jump','theme','text','size','lead'].includes(b.dataset.a))current='';r(b.dataset.v||'',b,e);if(S.sheet&&['bump','addSet','setWarm','setDel','mode','unit','dropLine','fillPaste'].includes(b.dataset.a))S.sheet.dirty=true;render()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const c=e.target.dataset.c,v=e.target.value,s=S.sheet;if(e.target.id==='jump')return v?jump(v):0;if(c==='at')s.at=v;else if(c==='nudgeAt')S.nudgeAt=v;else if(c==='year')S.year=v;else if(c==='insteadOf')s.insteadOf=v,s.dirty=true;else if(c==='ftype')s.f.type=v,s.dirty=true;else if(c==='fmuscle')s.f.muscle=v,s.dirty=true;else if(c==='ctype'||c==='cmuscle'){const n=e.target.dataset.v,d=s.draft,p=Object.values(d.days).flatMap(x=>x.items).find(p=>p.name===n);sync(d,n,{type:p.type,muscle:p.muscle,[c==='ctype'?'type':'muscle']:v})}else if(e.target.dataset.i&&!['text','q'].includes(e.target.dataset.i)){/* re-check on leaving the field */}else return;setTimeout(render)});
+document.addEventListener('input',e=>{const f=e.target.dataset.i,s=S.sheet;if(!f)return;if(f!=='q')s.dirty=true;const raw=e.target.value,n=raw===''?null:+raw.replace(',','.'),v=Number.isNaN(n)?null:n;
+  if(f==='text')s.text=raw;else if(f==='q'){s.q=raw;const t=document.createElement('div');t.innerHTML=shPick(s);$('#hits').innerHTML=t.querySelector('#hits').innerHTML;return}else if(f==='fname')s.f.name=raw;else if(f.startsWith('f.'))s.f[f.slice(2)]=v;else{const[k,i]=f.split('.');setVal(k,+i,v)}
+  const m=$('.sheet header .main');if(m){const t=document.createElement('div');t.innerHTML=SH[s.k](s);m.disabled=t.querySelector('header .main').disabled}});
+let hold,held=false;
+document.addEventListener('pointerdown',e=>{held=false;if(e.target.closest('[data-hold]'))hold=setTimeout(()=>{held=true;S.island='expanded';render();setTimeout(()=>held=false,700)},450)});
+document.addEventListener('pointerup',()=>clearTimeout(hold));
+
+/* ---------- Siri: replies are built from the same data the app saves ---------- */
+const LOGIT='Log a set in PrepLog', ASK='What did you do?', savedS=l=>`Saved. ${l.ex}, ${say(l.sets,X[l.ex].type)}.`;
+const sets=(n,w,r,u)=>Array.from({length:n},()=>S2(w,r,u));
+function siri(lines){S.view='lock';S.siri=lines}
+const SIRI={
+ one:()=>{const l=log('Bench press',sets(1,80,8));siri([['u',LOGIT],['s',ASK],['u','Bench press, 1 set of 8 at 80 kilos'],['s',savedS(l)]])},
+ whole:()=>{const l=log('Bench press',sets(3,120,10));const a=savedS(l).replace('120 kilos','120 kilos in total');log('Incline dumbbell press',sets(3,30,10));siri([['u',LOGIT],['s',ASK],['u','Bench press, 3 sets of 10 at 60 each side'],['s',a],['n','A dumbbell exercise keeps the weight of one'],['u','Incline dumbbell press, 3 sets of 10 at 30 each'],['s',savedS(S.saved)]])},
+ same:()=>{const l=log('Seated row',sets(3,60,10));siri([['u',LOGIT],['s',ASK],['u','Seated row, 3 sets of 10'],['s',savedS(l).replace(/\.$/,', the same weight as last time.')]])},
+ askw:()=>{const l=log('Cable fly',sets(3,15,12));siri([['n','No earlier weight'],['u',LOGIT],['s',ASK],['u','Cable fly, 3 sets of 12'],['s','What weight for cable fly?'],['u','15 kilos'],['s',savedS(l)],['n','Several weights last time'],['s','Lat pulldown was at 70 and 65 kilos last time. What weight today?']])},
+ newx:()=>{X['Machine row']={type:'bar',muscle:'Back',check:true};const l=log('Machine row',sets(3,50,10));siri([['u',LOGIT],['s',ASK],['u','Machine row, 3 sets of 10 at 50 kilos'],['s','New exercise: machine row?'],['u','Yes'],['s',savedS(l)],['n','If the answer is no'],['s','Which exercise was it?']])},
+ miss:()=>{S.started=true;siri([['u',LOGIT],['s',ASK],['u','Bench press, a trap at 80'],['s','I got bench press and 80, but no reps. Say it like: 1 set of 8 at 80 kilos.'],['u','Bench press, 8 at 80, 3'],['s','I couldn’t place the 3. Nothing was saved. You can add it in the app.']])},
+ undo:()=>{log('Bench press',sets(3,80,10));log('Seated row',sets(1,60,10));const a=undo(),b=undo();siri([['u','Undo that in PrepLog'],['s',`Removed ${sayLog(a)}.`],['u','Undo that in PrepLog'],['s',`Removed ${sayLog(b)}.`],['u','Undo that in PrepLog'],['s','There’s nothing left to undo today.']])},
+ swap:()=>{X['Machine row']={type:'bar',muscle:'Back',check:true};tapDone();const l=log('Machine row',sets(3,50,10),'Seated row');siri([['u',LOGIT],['s',ASK],['u','Machine row, 3 sets of 10 at 50 kilos, instead of seated row'],['s',savedS(l).replace(/\.$/,', instead of seated row.')]])},
+ rest:()=>{restDay();const l=log('Dumbbell curl',sets(1,14,12));siri([['u',LOGIT],['s',ASK],['u','Dumbbell curl, 1 set of 12 at 14 kilos'],['s',savedS(l)+' Today is a rest day, so this workout has no plan.']])},
+ later:()=>{S.startAt='18:30';siri([['u','Start my workout in PrepLog'],['s','Chest and back, 6 exercises. First up: bench press, 3 sets of 10 at 80 kilos.'],['n','If you say “I’m training today in PrepLog”'],['s','What time?'],['u','Half past six'],['s','Chest and back at 18:30.']])},
+ ask:()=>{const L=lastTime('Bench press',TODAY),m=W[monday(TODAY)];siri([['u','What did I do last time in PrepLog?'],['s',`Legs on Monday, ${doneN(m)} of ${total(m)} sets.`],['u','What did I train this week in PrepLog?'],['s',`1 workout this week: legs on Monday.`],['u','What was my last weight in PrepLog?'],['s','For which exercise?'],['u','Bench press'],['s',`Bench press, ${say(L.sets,'bar')}, last Thursday.`]])},
+ none:()=>{siri([['n','Nothing logged at all'],['u','What did I do last time in PrepLog?'],['s','Nothing is logged yet.'],['n','Nothing this week'],['u','What did I train this week in PrepLog?'],['s','Nothing is logged this week.'],['n','An exercise without logs'],['u','What was my last weight in PrepLog?'],['s','For which exercise?'],['u','Cable fly'],['s','Nothing is logged for cable fly yet.']])}
+};
+/* ---------- Every state that can be opened from the list ---------- */
+const checkNow=(ai=true)=>{A.paste();A.fillPaste();const p=S.sheet;S.sheet={k:'check',root:p,draft:read(p.text,ai)}};
+const firstWeek=()=>{const m=monday(TODAY);Object.keys(W).forEach(d=>d<m&&delete W[d])};
+const LONG='Single-arm half-kneeling cable row with rotation';
+function crowded(){X[LONG]={type:'bar',muscle:'Back'};const w=today();w.title='Chest, back, shoulders and arms';w.plan.unshift(it(LONG,6,8,12,22.5));['Dumbbell shoulder press','Lateral raise','Dumbbell curl','Triceps pushdown','Dip','Romanian deadlift'].forEach(e=>w.plan.push(it(e,4,10)))}
+const L=(n=0)=>{S.view='lock';S.started=true;for(let i=0;i<n;i++)tapDone()};
+const H=(i,n=1)=>{L(n);S.view='home';S.island=i};
+const fin=()=>{L(5);log('Cable fly',sets(3,15,12))};
+const INDEX=[
+['Card on the Lock Screen',[['c1','Ready for the first exercise',()=>L()],['c2','Just saved, next exercise',()=>L(1)],['c3','Reps set by set',()=>{L(2);S.saved=null}],['c4','Two weights last time',()=>{L(3);S.saved=null}],['c5','Partly logged',()=>{L();log('Bench press',sets(1,82.5,8));S.saved=null}],['c6','Add Weight',()=>{L(5);S.saved=null}],['c7','Workout without a plan',()=>{restDay();log('Dumbbell curl',sets(3,14,12));S.view='lock'}],['c8','Finished summary',fin],['c9','Dimmed (Always-On display)',()=>{L(1);S.saved=null;S.aod=true}],['c10','Very long name',()=>{crowded();L()}]]],
+['Card in the Dynamic Island',[['i1','Compact',()=>H('compact')],['i2','Minimal',()=>H('minimal')],['i3','Expanded',()=>H('expanded')],['i4','Expanded, Add weight',()=>H('expanded',5)],['i5','Appears at a set time',()=>{H('expanded',0);S.time='18:30'}]]],
+['Today',[['t1','Before starting',()=>{}],['t2','Halfway',()=>{L(2);S.view='app'}],['t3','Plan done',()=>{fin();S.view='app'}],['t4','Rest day',()=>restDay()],['t5','Workout without a plan',()=>{restDay();log('Dumbbell curl',sets(3,14,12))}],['t6','Start Later',()=>A.startLater()],['t7','Move today to another day',()=>{A.move(TODAY);A.moveTo('2027-01-15')}],['t8','Merge a missed day into today',()=>A.move('2027-01-12')],['t9','A very full day',()=>crowded()]]],
+['Add or correct a log',[['l1','Log a planned exercise',()=>openLog('Bench press')],['l2','First weight for an exercise',()=>openLog('Cable fly')],['l3','With warm-ups',()=>{openLog('Bench press');A.addSet('warm')}],['l4','Swap an exercise',()=>{openLog('Seated row');A.swap()}],['l5','Bodyweight, assisted',()=>openLog('Pull-up')],['l6','Add an extra',()=>openLog('Dumbbell curl')],['l7','Find or add an exercise',()=>A.pickEx(TODAY)],['l8','New exercise',()=>{A.pickEx(TODAY);A.newEx('Machine row')}],['l10','Check an exercise Siri added',()=>{SIRI.newx();S.siri=null;S.view='app';A.checkEx('Machine row')}],['l9','Correct an old log',()=>{S.tab='dash';S.stack=[['day','2027-01-11'],['ex','Squat','2027-01-11']];openLog('Squat|2027-01-11')}]]],
+['Routine',[['r1','The week',()=>S.tab='routine'],['r2','One exercise',()=>{S.tab='routine';A.routineEx('3|0')}],['r3','Paste a routine',()=>{S.tab='routine';A.paste();A.fillPaste()}],['r7','Reading it',()=>{S.tab='routine';A.paste();A.fillPaste();A.readIt();S.sheet.hold=true}],['r4','Check the result',()=>{S.tab='routine';checkNow()}],['r8','Apple Intelligence couldn’t read it',()=>{S.tab='routine';checkNow(false);S.sheet.fell=true}],['r5','Paste without Apple Intelligence',()=>{S.ai=false;S.tab='routine';A.paste();A.fillPaste()}],['r6','Check without Apple Intelligence',()=>{S.ai=false;S.tab='routine';checkNow(false)}]]],
+['Dashboard',[['h1','Dashboard',()=>S.tab='dash'],['h7','First week',()=>{firstWeek();S.tab='dash'}],['h8','Without a routine',()=>{firstWeek();Object.values(W).forEach(w=>{w.plan=null;w.title=null});Object.keys(W).forEach(d=>W[d].logs.length||delete W[d]);ROUTINE={};S.noRoutine=true;S.tab='dash'}],['e3','Nothing logged yet',()=>{emptyAll();S.tab='dash'}],['h9','A month in the calendar',()=>{S.tab='dash';S.month='2026-12';S.stack=[['cal']]}],['h11','All exercises',()=>{S.tab='dash';S.stack=[['all']]}]]],
+['Days and exercises',[['h2','One day',()=>{S.tab='dash';S.stack=[['day','2027-01-11']]}],['h3','A missed day',()=>{S.tab='dash';S.stack=[['day','2027-01-12']]}],['h4','Beat last time',()=>{S.tab='dash';S.stack=[['ex','Leg press','2027-01-11']]}],['h5','Below last time',()=>{S.tab='dash';S.stack=[['ex','Squat','2027-01-11']]}],['h6','First time, no comparison',()=>{log('Cable fly',sets(3,15,12));S.tab='dash';S.stack=[['ex','Cable fly',TODAY]]}]]],
+['Settings',[['s1','Settings',()=>A.settings()],['s2','Notifications turned off in iOS',()=>{S.denied=true;S.nudge=false;A.settings()}],['s3','Export CSV',()=>A.export()],['s4','Export fails',()=>{A.export();S.alert={t:'Couldn’t Make the File',m:'This iPhone is out of space. Free up some space, then export again. Every log is still saved.',btns:[['noAlert','','OK']]}}]]],
+['First launch and empty screens',[['e1','First launch',()=>{emptyAll();S.welcome=true}],['e2','Today without a routine',()=>emptyAll()],['e4','Routine without a routine',()=>{emptyAll();S.tab='routine'}],['e5','First routine, with the nudge',()=>{emptyAll();S.tab='routine';checkNow();S.sheet.draft.bad=[]}],['e6','Permission for the nudge',()=>{S.tab='routine';askIOS()}]]],
+['What Siri says',[['v1','Start, now or later',SIRI.later],['v2','Saved: one set',SIRI.one],['v3','Saved: all sets, each side',SIRI.whole],['v4','No weight: uses last time’s',SIRI.same],['v5','No weight: asks',SIRI.askw],['v6','New exercise',SIRI.newx],['v7','Not understood',SIRI.miss],['v8','Undo, twice',SIRI.undo],['v9','Swap',SIRI.swap],['v10','Rest day',SIRI.rest],['v11','Questions about training',SIRI.ask],['v12','Nothing logged',SIRI.none]]],
+['Notification',[['n1','The nudge at 20:00',()=>{S.view='lock';S.time='20:00';S.nudgeShown=true}]]]];
+function jump(id){for(const[,xs]of INDEX)for(const[k,,f]of xs)if(k===id){reset();scroll={};hadSheet=true;$('#phone').innerHTML='';current=id;f();S.hit=null;render();return}}
+$('#side').innerHTML='<h1>PrepLog mockup</h1><p>Click inside the phone, or jump to a screen. All workouts are made up.</p>'+INDEX.map(([g,xs])=>`<h2>${g}</h2>`+xs.map(([k,l])=>B('jump',k,l)).join('')).join('');
+$('#jump').innerHTML='<option value="">Jump to a screen</option>'+INDEX.map(([g,xs])=>`<optgroup label="${g}">${xs.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</optgroup>`).join('');
+if(matchMedia('(prefers-color-scheme:dark)').matches)theme='dark';
+jump('c1');
+</script>
+</body>
+</html>
