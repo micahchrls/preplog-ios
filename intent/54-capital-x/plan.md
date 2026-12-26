@@ -2,6 +2,8 @@
 
 Issue: [micahchrls/preplog-ios#54](https://github.com/micahchrls/preplog-ios/issues/54)
 
+Spec: R89 in `intent/workout-logging/spec.md`.
+
 ## Acceptance criteria
 
 - "TRX row 3x10" is read as "TRX row", and "X-band walk 3x12" as "X-band walk".
