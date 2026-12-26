@@ -1,6 +1,6 @@
 # Architecture: PrepLog
 
-Status: **planned**. Nothing here is built yet; the repo holds only Xcode's template app. "(planned)" comes off a part in the PR that builds it.
+Status: **partly built**. The app can read, check and save a routine, and shows today's plan. "(planned)" comes off a part in the PR that builds it.
 
 From: [spec](../intent/workout-logging/spec.md), [design](../intent/workout-logging/design.md) and [decisions](../intent/workout-logging/decisions.md). Terms are in the [glossary](../GLOSSARY.md). R-numbers are the spec's requirements. This file is the source of truth; any draw.io copy is made from it.
 
@@ -11,12 +11,12 @@ From: [spec](../intent/workout-logging/spec.md), [design](../intent/workout-logg
 - Every way of logging goes through one part, the **workout log**. All the rules are there and nowhere else.
 - Siri is one folder on top. Nothing depends on it.
 
-## System context (planned)
+## System context
 
 ```mermaid
 flowchart TB
   lifter(["Lifter"])
-  preplog["PrepLog (planned)<br>logs workouts, compares with last time"]
+  preplog["PrepLog<br>logs workouts, compares with last time"]
   live["Lock Screen and Dynamic Island<br>iOS Live Activities"]
   siri["Siri<br>built last"]
   notif["iOS notifications"]
@@ -44,16 +44,16 @@ flowchart TB
 
 Everything outside PrepLog is part of the iPhone. There are no outside services.
 
-## Containers (planned)
+## Containers
 
 ```mermaid
 flowchart TB
   lifter(["Lifter"])
-  subgraph phone["PrepLog on the iPhone (planned)"]
-    app["iPhone app (planned)<br>SwiftUI: screens, all rules, all actions"]
+  subgraph phone["PrepLog on the iPhone"]
+    app["iPhone app<br>SwiftUI: screens, all rules, all actions"]
     card["Card extension (planned)<br>WidgetKit: draws the card, no rules"]
-    store[("Saved log (planned)<br>SwiftData, in the app's own folder")]
-    settings[("Settings (planned)<br>UserDefaults")]
+    store[("Saved log<br>SwiftData, in the app's own folder")]
+    settings[("Settings<br>UserDefaults")]
   end
   live["iOS Live Activities"]
   siri["Siri<br>built last"]
@@ -95,18 +95,18 @@ So there is one reader and one writer, no App Group, and no way for the two to d
 
 Two pieces of code are compiled into both targets: the shape of the card's content, and the button's action. The extension needs the action's type to draw the button, but never runs it. The first card ticket has to show how the action reaches the workout log without building the saved log into the extension.
 
-## Parts inside the app (planned)
+## Parts inside the app
 
 These are folders in the app target, not separate packages.
 
 | Part | Does | Uses |
 |---|---|---|
-| **Workout log** | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
-| **Screens** | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
-| **Card and nudges** | Start, update and end the card, and plan notifications, as the workout log says | ActivityKit, UserNotifications |
-| **Routine reader** | Turns pasted text into a routine to check. Saves nothing | Apple's model when available |
-| **Muscle figure** | Draws the body shapes, copied from MuscleMap ([ADR 0004](adr/0004-copy-the-musclemap-shapes.md)) | Nothing |
-| **Siri** (last) | Turns speech into the same actions, and results into replies | Workout log, number check |
+| **Workout log** (routine only so far) | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
+| **Screens** (Today and Routine so far) | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
+| **Card and nudges** (planned) | Start, update and end the card, and plan notifications, as the workout log says | ActivityKit, UserNotifications |
+| **Routine reader** (plain rules only so far) | Turns pasted text into a routine to check. Saves nothing | Apple's model when available |
+| **Muscle figure** (planned) | Draws the body shapes, copied from MuscleMap ([ADR 0004](adr/0004-copy-the-musclemap-shapes.md)) | Nothing |
+| **Siri** (planned, last) | Turns speech into the same actions, and results into replies | Workout log, number check |
 
 Three rules keep it this simple:
 
@@ -114,14 +114,16 @@ Three rules keep it this simple:
 - Screens, the card's button and Siri never touch the saved log directly.
 - It is created when the app's process starts, not when a screen appears, because a tap on the card can start the app without any screen.
 
-There is no separate storage layer: the workout log uses SwiftData directly, and tests give it a store in memory.
+There is no separate storage layer: the workout log uses SwiftData directly, and tests give it a temporary file, so they can reopen it.
 
-## One path for saving (planned)
+## One path for saving
+
+Saving a routine does steps 1, 2 and 4. The other actions, and step 3, are planned.
 
 The card, the Log form and Siri all call the same few actions: start, log, change, delete, move, save a routine. Each action does this, in this order:
 
 1. **Check.** Every set has reps, and a weight unless it is bodyweight (R10). A card tap must still match what the card offers (R33).
-2. **Save.** Write to disk at once. If that fails, undo the change in memory and return an error, so nothing is ever called saved when it isn't (R108).
+2. **Save.** Work in a fresh SwiftData context and write to disk at once. If that fails, throw the context away and return an error, so nothing is ever called saved when it isn't (R108, [ADR 0005](adr/0005-guard-the-log-against-silent-changes.md)).
 3. **Follow.** Signal that the log changed. "Card and nudges" picks that up, asks what to show and when to remind, and tells iOS. The action waits for this before it finishes, because iOS may pause the app right after. If iOS refuses, the log is still saved.
 4. **Return what was saved.** The card's last line and Siri's reply are built from this, never from what was asked.
 
@@ -133,7 +135,7 @@ The card, the Log form and Siri all call the same few actions: start, log, chang
 | What one tap saves | One "offer" per exercise. The card shows it, the Log form is filled with it, and a tap is checked against it (R21 to R26, R56) |
 | Undo | Delete, applied to today's most recent log. Delete Log uses the same delete. Only Siri offers it as "undo" (R66, R125) |
 
-## Data model (planned)
+## Data model
 
 ```mermaid
 erDiagram
@@ -148,12 +150,12 @@ erDiagram
   LOG ||--|{ SET : "has"
 
   EXERCISE {
-    text name UK "ignores capitals"
+    text name "one of each, ignoring capitals"
     choice weightType "barbell or machine, dumbbell, bodyweight"
     choice mainMuscle "one of ten"
   }
   ROUTINE_VERSION {
-    day startsOn UK
+    day startsOn "one per day"
   }
   PLANNED_DAY {
     int weekday
@@ -164,17 +166,17 @@ erDiagram
     int sets
     int repsFrom
     int repsTo "same as repsFrom if fixed"
-    decimal startingWeight "empty if none was given"
-    choice startingUnit "kg or lb"
+    int startingWeight "in hundredths, empty if none was given"
+    choice startingUnit "kg or lb, empty without a weight"
   }
   PLAN {
-    day day UK
+    day day "one per day"
     text title
     bool movedOrMerged
     day movedTo "only on the day it left"
   }
   WORKOUT {
-    day day UK
+    day day "one per day"
     time startsAt "empty for an earlier day"
     bool cardHidden
   }
@@ -185,7 +187,7 @@ erDiagram
   SET {
     int position
     int reps
-    decimal weight "0 is an empty bar, or bodyweight alone"
+    int weight "in hundredths. 0 is an empty bar, or bodyweight alone"
     choice unit "kg or lb"
     bool warmUp
   }
@@ -205,7 +207,8 @@ erDiagram
 **Details that prevent wrong data:**
 
 - A planned exercise belongs to a planned day or to a plan, never both.
-- Days are stored as year-month-day, not as a moment, so travelling never moves them.
+- Days are stored as year-month-day, such as 20270114, not as a moment, so travelling never moves them.
+- Weights are whole hundredths, such as 8250 for 82.5 kg, so saving never changes them. "One per day" and "one of each" are checked in code, because SwiftData would overwrite a duplicate instead of refusing it ([ADR 0005](adr/0005-guard-the-log-against-silent-changes.md)).
 - "Replaced in" is the exercise named in "instead of". It fills that exercise's planned sets (R17).
 - If a new routine starts today, today's copy is made again, unless the day was moved or merged (R93).
 - The Log form shows all of an exercise's sets for that day. Changed sets stay in their own log, added sets become a new one, and a log without sets is removed. That way undo still removes one save.
@@ -215,7 +218,7 @@ erDiagram
 
 **In Settings, not in the log:** main unit, nudge on or off and its time, and whether the first launch and the tip were seen.
 
-## Key flows (planned)
+## Key flows
 
 ### Done as Planned (planned)
 
@@ -271,7 +274,9 @@ sequenceDiagram
 
 Today's first log starts the workout and shows the card. A log for an earlier day does neither (R13).
 
-### Pasting a routine (planned)
+### Pasting a routine
+
+The model (R90) and starting tomorrow (R93) are planned. Today only the plain rules read, and a routine starts today.
 
 ```mermaid
 sequenceDiagram
@@ -365,7 +370,7 @@ Only two places ever use the model, and both work without it.
 
 ## Not covered by the spec or design
 
-If the saved log can't be opened at all, the app must say so and must never start an empty one in its place. There is no screen or text for that yet. It needs one before release.
+If the saved log can't be opened at all, the app must say so and must never start an empty one in its place. For now it shows a plain message and leaves the file alone. [#33](https://github.com/micahchrls/preplog-ios/issues/33) designs the real screen, which has to be there before release.
 
 ## Decisions
 
@@ -373,6 +378,7 @@ If the saved log can't be opened at all, the app must say so and must never star
 - [ADR 0002](adr/0002-weight-types-and-units.md): weight types, and units as said
 - [ADR 0003](adr/0003-swiftdata-opened-only-by-the-app.md): SwiftData, opened only by the app
 - [ADR 0004](adr/0004-copy-the-musclemap-shapes.md): MuscleMap's shapes are copied in
+- [ADR 0005](adr/0005-guard-the-log-against-silent-changes.md): guards against SwiftData changing or losing data silently
 
 ## Sources
 
