@@ -1,9 +1,12 @@
 name: CI
 
+# Documents can't break the build, so a change to only these runs nothing.
 on:
   pull_request:
+    paths-ignore: ['**/*.md', 'intent/**', 'docs/**']
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'intent/**', 'docs/**']
 
 concurrency:
   group: ci-${{ github.ref }}

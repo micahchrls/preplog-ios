@@ -21,6 +21,9 @@ case "${1:-}" in
     # The last iPhone listed runs the newest installed iOS.
     id=$(xcrun simctl list devices available | grep 'iPhone' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | tail -n 1 || true)
     [ -n "$id" ] || { echo "No iPhone simulator. Install one in Xcode > Settings > Components." >&2; exit 1; }
-    xcode "id=$id" test ;;
+    # One simulator: starting copies takes longer than running these tests side by side saves.
+    # GitHub sets CI. The sample speed test takes a minute there, so it only runs outside CI.
+    xcode "id=$id" -parallel-testing-enabled NO \
+      ${CI:+-skip-testing:PrepLogUITests/PrepLogUITests/testLaunchPerformance} test ;;
   *) echo "Usage: scripts/ios.sh lint|format|build|test" >&2; exit 64 ;;
 esac
