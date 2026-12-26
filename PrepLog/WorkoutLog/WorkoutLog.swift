@@ -205,7 +205,9 @@ enum LogError: Error {
             for (position, item) in day.exercises.enumerated() {
                 let exercise = known[item.name.exerciseKey] ?? newExercise(item, in: context)
                 known[item.name.exerciseKey] = exercise
-                if exercise.weightTypeRaw != item.weightType.rawValue { forgetStartingWeights(of: exercise) }
+                if exercise.weightTypeRaw != item.weightType.rawValue {
+                    forgetStartingWeights(of: exercise, from: today)
+                }
                 exercise.weightTypeRaw = item.weightType.rawValue
                 exercise.mainMuscleRaw = item.mainMuscle.rawValue
 
@@ -223,10 +225,11 @@ enum LogError: Error {
         return exercise
     }
 
-    /// They meant something else under the old weight type: 80 kg on a barbell isn't 80 kg added to a pull-up. Nobody
-    /// lifted them, because an exercise with logs keeps its weight type.
-    private func forgetStartingWeights(of exercise: Exercise) {
+    /// Today's own plan would otherwise start the Log form with a number that meant something else: 80 kg on a barbell
+    /// isn't 80 kg added to a pull-up. Earlier days keep their plan (R11).
+    private func forgetStartingWeights(of exercise: Exercise, from today: Day) {
         for planned in exercise.plannedAs {
+            guard let plan = planned.plan, plan.day >= today.number else { continue }
             planned.startingWeight = nil
             planned.startingUnitRaw = nil
         }

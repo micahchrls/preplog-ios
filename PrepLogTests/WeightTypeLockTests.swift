@@ -60,7 +60,6 @@ import Testing
     }
 
     /// "80 kg" on a barbell isn't 80 kg added to a pull-up, so the Log form must not start with it (R57).
-    /// That goes for every day, because an exercise has one weight type for all of them.
     @Test func anotherWeightTypeForgetsTheOldStartingWeights() throws {
         var dip = curl
         dip.startingWeight = Weight(hundredths: 3000, unit: .kg)
@@ -78,6 +77,41 @@ import Testing
                 reader.plan(on: nextThursday)?.exercises.map(\.startingWeight) == [
                     bench.startingWeight, dip.startingWeight,
                 ])
+        }
+    }
+
+    /// R11: a new routine never rewrites history.
+    @Test func anEarlierDayKeepsItsStartingWeights() throws {
+        var dip = curl
+        dip.startingWeight = Weight(hundredths: 3000, unit: .kg)
+        let log = try openLog()
+        try log.saveRoutine(thursday("Chest", bench, dip))
+        try log.saveLog(sets, of: "Bench press", on: thursday)
+
+        clock.set(day: 21)
+        var added = dip
+        added.weightType = .bodyweight
+        added.startingWeight = nil
+        try log.saveRoutine(thursday("Chest", bench, added))
+
+        for reader in [log, try openLog()] {
+            #expect(reader.plan(on: thursday)?.exercises.map(\.startingWeight) == [bench, dip].map(\.startingWeight))
+            #expect(reader.plan(on: nextThursday)?.exercises.map(\.startingWeight) == [bench.startingWeight, nil])
+        }
+    }
+
+    /// The usual way to correct a type: paste again right away. It replaces the routine that was just saved.
+    @Test func pastingAgainTheSameDayWithAnotherTypeKeepsTheNewWeights() throws {
+        var dip = curl
+        dip.startingWeight = Weight(hundredths: 3000, unit: .kg)
+        let log = try openLog()
+        try log.saveRoutine(thursday("Chest", bench, dip))
+        dip.weightType = .bodyweight
+        dip.startingWeight = Weight(hundredths: -2000, unit: .kg)
+        try log.saveRoutine(thursday("Chest", bench, dip))
+
+        for reader in [log, try openLog()] {
+            #expect(reader.plan(on: thursday)?.exercises == [bench, dip])
         }
     }
 

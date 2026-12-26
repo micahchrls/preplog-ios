@@ -231,7 +231,7 @@ struct LogDraft { struct Row: Identifiable { let id: Int; var weight: String; va
 
 
 - Once something was saved but couldn't be read back, the workout log refuses to save more until the app is opened again. Today still shows the old state then, so the same sets would be entered twice. New text: "Nothing was saved this time. Close PrepLog and open it again."
-- If an exercise without logs gets another weight type, its old starting weights are forgotten, on every day, also in a day's own copy of the plan. "80 kg" on a barbell isn't 80 kg added to a pull-up, so the form starts empty (R57). This is the one exception to R11, and never touches an exercise that was logged.
+- If an exercise without logs gets another weight type, today's own copy of the plan forgets its old starting weight. "80 kg" on a barbell isn't 80 kg added to a pull-up, so the form starts empty (R57). Earlier days keep theirs (R11). For #15: a past plan can therefore hold a weight from before the change, and version 1 doesn't record which type it was entered under.
 - Leaving the weight field ends the filling, and so does going from typing to + or −. Correcting set 1 later no longer changes the other sets (R57).
 - The saved sets in the form read "8 reps at −20 kg". Only VoiceOver says "20 kg of assistance" (R63).
 - + and − do nothing on text that isn't a number yet, such as "82,".
