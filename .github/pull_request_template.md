@@ -28,6 +28,7 @@ Spec and plan: `intent/<slug>/` <!-- Requirements covered: R1, R2. Delete for a 
 
 - [ ] Tests, type-check and lint pass locally and in CI
 - [ ] I read every changed test: breaking the behaviour fails it, changing only the internals doesn't
+- [ ] UI changed? Checked at the largest text size, in dark mode and with VoiceOver (`.claude/rules/ios-design.md`)
 - [ ] No secrets, `.env` values or personal data in the diff
 - [ ] ADR added in `docs/adr/` if this makes a hard-to-reverse decision
 - [ ] Architecture changed (container, outside service, main entity, key flow)? `docs/architecture.md` updated in this PR
