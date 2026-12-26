@@ -23,7 +23,11 @@ struct LineCorrectionView: View {
                 SideBySide {
                     Text("Weight type").accessibilityHidden(true)
                 } trailing: {
-                    WeightTypePicker(label: "Weight type", selection: $correction.weightType)
+                    if correction.isWeightTypeFixed {
+                        FixedWeightType(label: "Weight type", type: correction.weightType)
+                    } else {
+                        WeightTypePicker(label: "Weight type", selection: $correction.weightType)
+                    }
                 }
                 SideBySide {
                     Text("Main muscle").accessibilityHidden(true)
@@ -33,6 +37,13 @@ struct LineCorrectionView: View {
             } header: {
                 if let pasted = correction.pasted {
                     DayHeader("You pasted “\(pasted)”.")
+                }
+            } footer: {
+                if correction.isWeightTypeFixed {
+                    Text(
+                        "The weight type is fixed once an exercise has logs, because changing it would change what those logs mean. To count it differently, add it as a new exercise."
+                    )
+                    .foregroundStyle(.secondaryText)
                 }
             }
             Section {

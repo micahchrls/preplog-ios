@@ -41,6 +41,19 @@ struct WeightTypePicker: View {
     }
 }
 
+/// In place of the picker once the exercise has logs.
+struct FixedWeightType: View {
+    let label: String
+    let type: WeightType
+
+    var body: some View {
+        Text(type.name)
+            .foregroundStyle(.secondaryText)
+            .frame(minHeight: 44)
+            .accessibilityLabel("\(label), \(type.name), fixed")
+    }
+}
+
 struct MainMusclePicker: View {
     let label: String
     /// Nothing until the person has chosen one, because the app doesn't guess it for an exercise it doesn't know.

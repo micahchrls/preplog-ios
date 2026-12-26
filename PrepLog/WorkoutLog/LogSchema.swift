@@ -3,7 +3,8 @@ import SwiftData
 
 // The saved log. Read ADR 0003 and 0005 before changing anything here.
 //
-// Once people have logs, never edit a version: add LogSchemaV2 and a migration stage, and move the typealiases.
+// People have logs in version 1, so never edit it: add LogSchemaV2 and a migration stage, and move the typealiases.
+// FirstVersionTests fails if version 1 changes, or if a file from it no longer opens.
 // Every record is inserted and linked to its parent explicitly, never by filling the parent's list.
 
 typealias Exercise = LogSchemaV1.Exercise

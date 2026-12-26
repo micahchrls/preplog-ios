@@ -30,6 +30,8 @@ nonisolated struct KnownExercise: Hashable {
     let name: String
     let weightType: WeightType
     let mainMuscle: MainMuscle
+    /// Its weight type is then fixed, because another one would change what the logs mean (R70).
+    var hasLogs = false
 }
 
 nonisolated extension String {

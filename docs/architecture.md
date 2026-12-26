@@ -1,6 +1,6 @@
 # Architecture: PrepLog
 
-Status: **partly built**. The app can read, check and save a routine, and shows today's plan. "(planned)" comes off a part in the PR that builds it.
+Status: **partly built**. The app can read, check and save a routine, log its exercises by hand, and shows today's plan with what is logged. "(planned)" comes off a part in the PR that builds it.
 
 From: [spec](../intent/workout-logging/spec.md), [design](../intent/workout-logging/design.md) and [decisions](../intent/workout-logging/decisions.md). Terms are in the [glossary](../GLOSSARY.md). R-numbers are the spec's requirements. This file is the source of truth; any draw.io copy is made from it.
 
@@ -101,8 +101,8 @@ These are folders in the app target, not separate packages.
 
 | Part | Does | Uses |
 |---|---|---|
-| **Workout log** (routine only so far) | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
-| **Screens** (Today and Routine so far) | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
+| **Workout log** (routine and logging by hand so far) | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
+| **Screens** (Today, Log form and Routine so far) | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
 | **Card and nudges** (planned) | Start, update and end the card, and plan notifications, as the workout log says | ActivityKit, UserNotifications |
 | **Routine reader** (plain rules only so far) | Turns pasted text into a routine to check. Saves nothing | Apple's model when available |
 | **Muscle figure** (planned) | Draws the body shapes, copied from MuscleMap ([ADR 0004](adr/0004-copy-the-musclemap-shapes.md)) | Nothing |
@@ -118,7 +118,7 @@ There is no separate storage layer: the workout log uses SwiftData directly, and
 
 ## One path for saving
 
-Saving a routine does steps 1, 2 and 4. The other actions, and step 3, are planned.
+Saving a routine and logging do steps 1, 2 and 4: they read back what was written, and the screens show that. The other actions, and step 3, are planned.
 
 The card, the Log form and Siri all call the same few actions: start, log, change, delete, move, save a routine. Each action does this, in this order:
 
@@ -210,8 +210,9 @@ erDiagram
 - Days are stored as year-month-day, such as 20270114, not as a moment, so travelling never moves them.
 - Weights are whole hundredths, such as 8250 for 82.5 kg, so saving never changes them. "One per day" and "one of each" are checked in code, because SwiftData would overwrite a duplicate instead of refusing it ([ADR 0005](adr/0005-guard-the-log-against-silent-changes.md)).
 - "Replaced in" is the exercise named in "instead of". It fills that exercise's planned sets (R17).
-- If a new routine starts today, today's copy is made again, unless the day was moved or merged (R93).
-- The Log form shows all of an exercise's sets for that day. Changed sets stay in their own log, added sets become a new one, and a log without sets is removed. That way undo still removes one save.
+- If a new routine starts today, today's copy is made again, unless the day was moved or merged (R93, planned). Once today has a log, a new routine starts tomorrow.
+- Version 1 of the data model is final, because real logs exist. A saved file from it is part of the tests: they fail if version 1 is edited, or if that file no longer opens.
+- The Log form shows all of an exercise's sets for that day, and so far only adds new ones. Planned: changed sets stay in their own log, added sets become a new one, and a log without sets is removed. That way undo still removes one save.
 - Every list has a position. SwiftData doesn't promise an order.
 
 **Calculated each time, never stored:** last time, verdicts, sets done, bricks, missed days, and whether a workout has started or ended. The end follows from the start time and when logs were saved, because no code is sure to run at that moment (R14, R40). A log only counts for this if it was saved on the workout's own day, or after midnight within 2 hours of the last one that counted (R15). Adding a set to yesterday the next morning therefore never reopens yesterday. A few thousand sets a year is little enough to calculate directly.
@@ -249,7 +250,9 @@ sequenceDiagram
 
 If saving fails, the card doesn't say "Saved" and doesn't move on. "Add Weight" and a tap elsewhere on the card are links that open the Log form.
 
-### Logging by hand (planned)
+### Logging by hand
+
+So far only for an exercise in today's plan, starting from the plan and not from last time. Changing saved sets, earlier days and the card are planned.
 
 ```mermaid
 sequenceDiagram
@@ -272,11 +275,11 @@ sequenceDiagram
   end
 ```
 
-Today's first log starts the workout and shows the card. A log for an earlier day does neither (R13).
+Today's first log starts the workout and shows the card (planned). A log for an earlier day does neither (R13). A form that was open while midnight passed saves to the day it was opened for.
 
 ### Pasting a routine
 
-The model (R90) and starting tomorrow (R93) are planned. Today only the plain rules read, and a routine starts today.
+The model (R90) is planned: so far only the plain rules read.
 
 ```mermaid
 sequenceDiagram

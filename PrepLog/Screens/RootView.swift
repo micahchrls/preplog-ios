@@ -11,7 +11,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $screen) {
             Tab("Today", systemImage: "figure.strengthtraining.traditional", value: Screen.today) {
-                TodayView(log: log) { isPasting = true }
+                TodayView(log: log, mainUnit: settings.mainUnit) { isPasting = true }
             }
             Tab("Routine", systemImage: "list.bullet", value: Screen.routine) {
                 RoutineView(log: log) { isPasting = true }

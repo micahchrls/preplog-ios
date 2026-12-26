@@ -35,6 +35,7 @@ struct CheckRoutineView: View {
                     ForEach(day.lines) { line in
                         CheckRow(
                             line: line, problem: draft.problem(with: line), weightType: weightType(of: line),
+                            isWeightTypeFixed: draft.kind(of: line.name).isWeightTypeFixed,
                             mainMuscle: mainMuscle(of: line)
                         ) {
                             correction = LineCorrection(
@@ -66,17 +67,15 @@ struct CheckRoutineView: View {
                 draft.put(line)
             }
         }
-        .alert(failure?.title ?? "", isPresented: isShowingFailure, presenting: failure) { _ in
-            Button("OK") {}
-        } message: {
-            Text($0.message)
-        }
+        .alert(for: $failure, saving: "Routine")
     }
 
     private var summary: String {
         let exercises = draft.days.reduce(0) { $0 + $1.lines.count }
+        let hasFixed = draft.days.contains { $0.lines.contains { draft.kind(of: $0.name).isWeightTypeFixed } }
         return
             "\(counted(draft.days.count, "day")), \(counted(exercises, "exercise")). Check each weight type and main muscle."
+            + (hasFixed ? " Exercises with logs keep their weight type." : "")
     }
 
     private func weightType(of line: ReadLine) -> Binding<WeightType> {
@@ -94,34 +93,8 @@ struct CheckRoutineView: View {
         do {
             try save(days)
             saved()
-        } catch LogError.unreadable {
-            failure = .cannotReadBack
         } catch {
-            failure = .notSaved
-        }
-    }
-
-    private var isShowingFailure: Binding<Bool> {
-        Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
-    }
-}
-
-private enum SaveFailure {
-    case notSaved
-    /// It was written, but reading it back failed. Saying that nothing was saved would be wrong.
-    case cannotReadBack
-
-    var title: String {
-        switch self {
-        case .notSaved: "Couldn’t Save Your Routine"
-        case .cannotReadBack: "Couldn’t Show Your Routine"
-        }
-    }
-
-    var message: String {
-        switch self {
-        case .notSaved: "Nothing was saved. Everything you entered is still here."
-        case .cannotReadBack: "It was saved, but PrepLog couldn’t read it back. Close PrepLog and open it again."
+            failure = SaveFailure(error)
         }
     }
 }
@@ -177,6 +150,7 @@ private struct CheckRow: View {
     let line: ReadLine
     let problem: String?
     @Binding var weightType: WeightType
+    let isWeightTypeFixed: Bool
     @Binding var mainMuscle: MainMuscle?
     let correct: () -> Void
     let leaveOut: () -> Void
@@ -226,8 +200,13 @@ private struct CheckRow: View {
         )
     }
 
-    private var typePicker: some View {
-        WeightTypePicker(label: "Weight type of \(line.name)", selection: $weightType)
+    @ViewBuilder private var typePicker: some View {
+        let label = "Weight type of \(line.name)"
+        if isWeightTypeFixed {
+            FixedWeightType(label: label, type: weightType)
+        } else {
+            WeightTypePicker(label: label, selection: $weightType)
+        }
     }
 
     private var musclePicker: some View {

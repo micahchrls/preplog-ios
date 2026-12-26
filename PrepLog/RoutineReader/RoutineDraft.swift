@@ -4,6 +4,8 @@ nonisolated struct DraftKind: Hashable {
     var weightType: WeightType
     /// Nil until the lifter picks one, when the word list doesn't know the exercise.
     var mainMuscle: MainMuscle?
+    /// The exercise has logs (R70).
+    var isWeightTypeFixed = false
 }
 
 nonisolated struct DraftDay: Identifiable, Hashable {
@@ -47,7 +49,8 @@ struct RoutineDraft {
     func kind(of name: String) -> DraftKind {
         if let chosen = kinds[name.exerciseKey] { return chosen }
         if let known = known[name.exerciseKey] {
-            return DraftKind(weightType: known.weightType, mainMuscle: known.mainMuscle)
+            return DraftKind(
+                weightType: known.weightType, mainMuscle: known.mainMuscle, isWeightTypeFixed: known.hasLogs)
         }
         let suggestion = ExerciseSuggestion.suggest(name)
         return DraftKind(weightType: suggestion.weightType, mainMuscle: suggestion.mainMuscle)
@@ -62,6 +65,7 @@ struct RoutineDraft {
 
     mutating func setWeightType(_ type: WeightType, for name: String) {
         var kind = kind(of: name)
+        guard !kind.isWeightTypeFixed else { return }
         kind.weightType = type
         kinds[name.exerciseKey] = kind
     }

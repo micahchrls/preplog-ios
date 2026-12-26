@@ -9,6 +9,7 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
 
     var name: String
     var weightType: WeightType
+    private(set) var isWeightTypeFixed = false
     var mainMuscle: MainMuscle?
     var sets = ""
     var repsFrom = ""
@@ -33,6 +34,7 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         name = line.name
         weightType = kind.weightType
         mainMuscle = kind.mainMuscle
+        isWeightTypeFixed = kind.isWeightTypeFixed
         firstKind = kind
         filledIn = kind
         unit = mainUnit
@@ -45,6 +47,7 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         name = line.name
         weightType = kind.weightType
         mainMuscle = kind.mainMuscle
+        isWeightTypeFixed = kind.isWeightTypeFixed
         firstKind = kind
         filledIn = kind
         sets = String(line.sets)
@@ -81,9 +84,11 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
     }
 
     /// An exercise that already exists keeps its own weight type and muscle, unless the lifter picks another here.
+    /// With logs, its weight type wins over that pick too.
     mutating func nameChanged(existing: DraftKind?) {
         let kind = existing ?? firstKind
-        if weightType == filledIn.weightType { weightType = kind.weightType }
+        isWeightTypeFixed = existing?.isWeightTypeFixed ?? false
+        if isWeightTypeFixed || weightType == filledIn.weightType { weightType = kind.weightType }
         if mainMuscle == filledIn.mainMuscle { mainMuscle = kind.mainMuscle }
         filledIn = kind
     }
