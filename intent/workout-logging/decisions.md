@@ -2,7 +2,7 @@
 
 From the grilling on 2026-12-25, which closed the open proposals and gaps in [interview.md](interview.md). Where the two disagree, this file wins. Input for `intent.md` and `spec.md`. Terms are in [GLOSSARY.md](../../GLOSSARY.md).
 
-**The spec is on hold until the [gym test](gym-test.md) is done.** It decides whether voice or the card is the main way to log.
+**The [spec](spec.md) no longer waits for the [gym test](gym-test.md)** (2026-12-26). Version 1 is card first, with logging by hand as a full way to log. Siri is built last, in its own section of the spec, and the gym test decides whether that section stays, changes or goes.
 
 Changed from the interview:
 - Siri does ask about a new exercise, once (decision 2).
@@ -73,4 +73,4 @@ The feature list stays closed. The Dashboard and the muscle figure are a one-tim
 
 - **Region:** blogs, not Apple, say the preview isn't offered on iPhones in the EU. If that applies to the owner, only the two-step build can be tested.
 - **Name:** a US App Store search showed no exact "PrepLog". That is not a trademark check, which is still needed before the first upload.
-- **Gym test:** not run yet. The test app in `rep-log-spike` is ready, with both builds and the owner's real exercises.
+- **Gym test:** not run yet, and it no longer blocks the spec. The test app in `rep-log-spike` is ready, with both builds and the owner's real exercises.

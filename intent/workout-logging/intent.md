@@ -45,6 +45,6 @@ It fails if I stop using it, or if it saves wrong data. It is ready for the App 
 
 ## Open questions
 
-1. **Can voice be the main way to log?** The [gym test](gym-test.md) decides, and the spec waits for it. If two-step voice fails, the card comes first and voice is an extra. Logging by hand works either way.
+1. **Can voice be the main way to log?** Not in version 1: the card comes first (decided 2026-12-26, without waiting for the [gym test](gym-test.md)). Logging by hand works either way. Siri is built last, and the gym test decides whether it stays, changes or goes.
 2. **Is one-sentence logging available on the owner's iPhone?** Blogs, not Apple, say the preview isn't offered in the EU. If so, only two-step voice can be tested.
 3. **Is the name PrepLog free?** A US App Store search found no exact match, but a trademark check is still needed before the first upload, because the bundle ID can't change after that.

@@ -33,14 +33,14 @@ My routine:
 <paste it here, with weights and units>
 ```
 
-- [ ] **3. Do the gym test yourself**, following [gym-test.md](gym-test.md). Update the iPhone to iOS 27.3 or later first.
+- [ ] **3. Do the gym test yourself**, following [gym-test.md](gym-test.md). Version 1 is card first, so this can wait until just before the Siri tickets. Update the iPhone to iOS 27.3 or later first.
 
 ## Session 3: results, design, spec and planning PR
 
-- [ ] **4. Results**
+- [ ] **4. Results.** After the gym test, in its own session.
 
 ```text
-I did the gym test. Compare every sentence with the app's log, score both builds against the pass mark in intent/workout-logging/gym-test.md, and fill in its Results section. Then tell me which version 1 we're building, and update decisions.md and ADR 0001 if the result changes them. Don't commit until I've checked it.
+I did the gym test. Compare every sentence with the app's log, score both builds against the pass mark in intent/workout-logging/gym-test.md, and fill in its Results section. Then tell me whether the Siri section of spec.md stays, changes or goes, and update decisions.md and ADR 0001 if the result changes them. Don't commit until I've checked it.
 
 What I said, in order:
 <paste>
@@ -52,7 +52,7 @@ What annoyed me:
 <paste>
 ```
 
-- [x] **4b. Design.** After you've approved the results, because they decide whether voice or the card comes first. It writes files, so leave plan mode.
+- [x] **4b. Design.** Done before the gym test, because it works either way. It writes files, so leave plan mode.
 
 ```text
 Design version 1 of PrepLog before we write the spec. Read these first:
@@ -77,22 +77,22 @@ Design version 1 of PrepLog before we write the spec. Read these first:
 The mockup settles layout and wording. Exact spacing and colors come later from SwiftUI. If a screen needs something decisions.md doesn't settle, ask me. Don't add features, write Swift or commit.
 ```
 
-- [ ] **5. Spec**
+- [x] **5. Spec**
 
 ```text
-/studio:to-spec workout-logging. Include the gym test results. Read design.md, mockup.html and .claude/rules/ios-design.md, and turn the design choices into testable requirements. Don't push yet: I'll run /studio:architecture first.
+/studio:to-spec workout-logging. Write version 1 card first, with Siri in its own section that nothing else depends on. Read design.md, mockup.html and .claude/rules/ios-design.md, and turn the design choices into testable requirements. Don't push yet: I'll run /studio:architecture first.
 ```
 
-- [ ] **6. Architecture**
+- [x] **6. Architecture**
 
 ```text
 /studio:architecture for the planning PR of workout-logging. Nothing is built yet, so mark everything (planned).
 ```
 
-- [ ] **7. Planning PR.** The repo is public, so the results, design and spec will be too.
+- [x] **7. Planning PR.** The repo is public, so the design and spec will be too.
 
 ```text
-Commit the gym test results, design, mockup, spec and architecture on spec/workout-logging, push the branch and open the planning PR "spec: workout logging". I know the repo is public.
+Commit the design, mockup, spec and architecture on spec/workout-logging, push the branch and open the planning PR "spec: workout logging". I know the repo is public.
 ```
 
 Read the PR and merge it yourself. That is your approval of the spec.
@@ -151,10 +151,10 @@ Push the branch and open a PR for issue <n> using the template, with before and 
 /studio:architecture. All workout-logging tickets are merged, so update the doc from the code and refresh the artifact.
 ```
 
-- [ ] **15. Four-week trial.** Ask this once a week, with the CSV export attached.
+- [ ] **15. Four-week trial.** Ask this once a week, with the CSV export and the planned days the Dashboard shows. The CSV can't show missed days.
 
 ```text
-Here is my CSV export. Work out the share of planned days I logged this week and in total, against the release bar in decision 26 (4 weeks in a row, at least 80%). Point out anything that looks like wrong data.
+Here is my CSV export, and the planned days logged from the Dashboard: <n of n this week>. Work out the share of planned days I logged this week and in total, against the release bar in decision 26 (4 weeks in a row, at least 80%). Point out anything that looks like wrong data.
 ```
 
 - [ ] **16. Release**

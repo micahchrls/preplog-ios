@@ -1,6 +1,6 @@
 # Gym test: can voice be the main way to log?
 
-Blocks the spec. Decided on 2026-12-25; see [decisions.md](decisions.md).
+No longer blocks the spec: on 2026-12-26 the owner chose card first for version 1, before this test was run. It now decides what happens to the Siri section of the [spec](spec.md), so do it before building that section. See [decisions.md](decisions.md).
 
 ## Before you go
 
@@ -35,10 +35,10 @@ Check every sentence against the app's log, not against Siri's reply. In the spi
 
 ## What the result means
 
-| Two-step | One-sentence | Version 1 |
+| Two-step | One-sentence | What happens to Siri |
 |---|---|---|
-| Pass | Either | Voice first, two-step |
-| Fail | Either | Card first, still with one button. Changing reps or weight opens the app at that exercise. Voice is an extra |
+| Pass | Either | Build the Siri section as written. Voice can become the main way later |
+| Fail | Either | Change the Siri section or leave it out of version 1. The card stays first, with one button, and changing reps or weight opens the app at that exercise |
 
 One-sentence can't rescue a failed two-step test, because it can't ship in the App Store yet. Its result decides whether to add it once it can.
 

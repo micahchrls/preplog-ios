@@ -6,7 +6,7 @@ status: accepted
 
 Version 1 logs by voice in two steps through an App Shortcut: "Log a set in PrepLog", then "What did you do?". Apple's Siri AI Developer Preview (iOS 27.3 or later) would allow one sentence, and without the app's name while the card is active, but App Store and external TestFlight builds ignore it. We chose the route that can ship.
 
-The gym test (`intent/workout-logging/gym-test.md`) can still demote voice to an extra. If it does, update this ADR.
+Since 2026-12-26 version 1 is card first and voice is built last. This ADR still holds for how voice works. The gym test (`intent/workout-logging/gym-test.md`) decides whether voice stays, changes or goes; if it changes or goes, update this ADR.
 
 ## Considered options
 

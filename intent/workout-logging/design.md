@@ -4,7 +4,7 @@ From: [intent.md](intent.md). Mockup: [mockup.html](mockup.html), open it in a b
 
 Numbers in brackets are decisions in [decisions.md](decisions.md). Terms are in [GLOSSARY.md](../../GLOSSARY.md). Buttons use Apple's title case, so decision 13's "Add weight" reads "Add Weight" on screen.
 
-The [gym test](gym-test.md) hasn't been run, so this design works whether voice or the card comes first. See [Voice or card first](#voice-or-card-first).
+Version 1 is card first (decided 2026-12-26). The design also works voice first, if that changes after the [gym test](gym-test.md). See [Voice or card first](#voice-or-card-first).
 
 The bar outside the phone (screens, voice or card first, light, dark, text size) belongs to the mockup, not the app.
 
@@ -152,7 +152,7 @@ Three tabs: **Today**, **Dashboard**, **Routine**. Settings opens from the gear 
 
 ## Voice or card first
 
-The gym test decides. Only these texts differ; the screens, the card and Siri stay the same.
+Version 1 uses the card first texts. Until Siri is built, the first launch text leaves out Siri ([spec](spec.md), R46). Only these texts differ; the screens, the card and Siri stay the same.
 
 | Where | Voice first | Card first |
 |---|---|---|
@@ -262,6 +262,6 @@ Back has no single shape there, so Deadlift doesn't color the lower back.
 
 ## Open questions
 
-1. **Voice or card first?** The gym test decides, and the spec waits for it.
+None.
 
-Settled on 2026-12-26 in [decisions.md](decisions.md): the closed feature list (exception for the Dashboard and the muscle figure), changing the week (31), moving later days (17) and VoiceOver on the year (22).
+Settled on 2026-12-26 in [decisions.md](decisions.md): card first, the closed feature list (exception for the Dashboard and the muscle figure), changing the week (31), moving later days (17) and VoiceOver on the year (22).
