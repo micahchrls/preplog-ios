@@ -84,10 +84,11 @@ struct LogFormView: View {
                 SideBySide {
                     Text("Set \(index + 1)")
                 } trailing: {
-                    Text("\(counted(set.reps, "rep")) \(spokenWeight(set.weight, as: type))")
-                        .foregroundStyle(.secondaryText)
+                    Text(setText(set, as: type)).foregroundStyle(.secondaryText)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    "Set \(index + 1), \(counted(set.reps, "rep")) \(spokenWeight(set.weight, as: type))")
             }
         } header: {
             DayHeader("Saved")
@@ -102,6 +103,7 @@ struct LogFormView: View {
                     weightCaption: draft.hasWeights ? draft.unit.rawValue + (type == .dumbbell ? " each" : "") : nil,
                     weight: Binding(get: { row.weight }, set: { draft.setWeight($0, of: row.id) }),
                     reps: Binding(get: { row.reps }, set: { draft.setReps($0, of: row.id) }),
+                    leftWeight: { draft.endEntry() },
                     stepWeight: { draft.stepWeight(of: row.id, by: $0) },
                     stepReps: { draft.stepReps(of: row.id, by: $0) },
                     delete: { withAnimation { draft.deleteSet(row.id) } })
@@ -152,6 +154,7 @@ private struct NewSetRow: View {
     let weightCaption: String?
     @Binding var weight: String
     @Binding var reps: String
+    let leftWeight: () -> Void
     let stepWeight: (Int) -> Void
     let stepReps: (Int) -> Void
     let delete: () -> Void
@@ -184,7 +187,7 @@ private struct NewSetRow: View {
         if let weightCaption {
             StepperField(
                 label: "Set \(number) weight", prompt: "–", text: $weight, keyboard: .decimalPad,
-                caption: weightCaption, step: stepWeight
+                caption: weightCaption, left: leftWeight, step: stepWeight
             )
             // Fixed, so that what is typed can't change the layout.
             .frame(idealWidth: 132, maxWidth: .infinity)

@@ -38,7 +38,7 @@ nonisolated struct LogDraft {
     private var nextID = 0
     /// While a weight is being entered, the empty rows that get it too (R57). "80" is first an "8", so they follow along
     /// until something else changes.
-    private var filling: (source: Int, followers: Set<Int>)?
+    private var filling: (source: Int, followers: Set<Int>, isTyped: Bool)?
 
     /// Starts with the sets that are still missing: the planned reps, at today's last weight or else the starting weight.
     /// What isn't known stays empty.
@@ -59,15 +59,21 @@ nonisolated struct LogDraft {
 
     // MARK: Changing it
 
-    mutating func setWeight(_ text: String, of id: Int) {
+    mutating func setWeight(_ text: String, of id: Int) { changeWeight(text, of: id, isTyped: true) }
+
+    /// Typing and tapping + or − are separate entries: a tap after "80" corrects one set.
+    private mutating func changeWeight(_ text: String, of id: Int, isTyped: Bool) {
         guard let row = rows.first(where: { $0.id == id }), row.weight != text else { return }
-        if filling?.source != id {
-            filling = (id, Set(rows.filter { $0.id != id && $0.weight.isEmpty }.map(\.id)))
+        if filling?.source != id || filling?.isTyped != isTyped {
+            filling = (id, Set(rows.filter { $0.id != id && $0.weight.isEmpty }.map(\.id)), isTyped)
         }
         for index in rows.indices where rows[index].id == id || filling?.followers.contains(rows[index].id) == true {
             rows[index].weight = text
         }
     }
+
+    /// The field was left, so what is typed there next corrects that set only.
+    mutating func endEntry() { filling = nil }
 
     mutating func setReps(_ text: String, of id: Int) {
         guard let index = rows.firstIndex(where: { $0.id == id }), rows[index].reps != text else { return }
@@ -84,7 +90,7 @@ nonisolated struct LogDraft {
         let next = Weight(
             hundredths: now + step * Weight.step(for: type, unit: unit), unit: unit)
         guard isAllowed(next.hundredths) else { return }
-        setWeight(next.number(locale: locale), of: id)
+        changeWeight(next.number(locale: locale), of: id, isTyped: false)
     }
 
     mutating func stepReps(of id: Int, by step: Int) {

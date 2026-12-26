@@ -197,7 +197,7 @@ import Testing
         #expect {
             try log.saveLog([set(10, 8000)], of: "Bench press", on: thursday)
         } throws: { error in
-            if case LogError.couldNotSave = error { true } else { false }
+            if case LogError.needsReopening = error { true } else { false }
         }
         #expect(try fetch(Log.self).count == 1)
     }

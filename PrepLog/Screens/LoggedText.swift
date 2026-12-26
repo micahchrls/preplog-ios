@@ -3,10 +3,20 @@ import Foundation
 /// "3 × 10 at 80 kg", or "10, 10, 8 at 80 kg" when the reps differ. Another weight starts a new part.
 func setsText(_ sets: [WorkoutSet], as type: WeightType, locale: Locale = .current) -> String {
     parts(of: sets) { reps, weight in
-        let isAlone = type == .bodyweight && weight.hundredths == 0
         let count = Set(reps).count == 1 ? "\(reps.count) × \(reps[0])" : reps.map(String.init).joined(separator: ", ")
-        return count + (isAlone ? ", " : " at ") + weight.text(as: type, locale: locale)
+        return count + written(weight, as: type, locale: locale)
     }
+}
+
+/// " at 80 kg" or ", bodyweight"
+private func written(_ weight: Weight, as type: WeightType, locale: Locale) -> String {
+    let isAlone = type == .bodyweight && weight.hundredths == 0
+    return (isAlone ? ", " : " at ") + weight.text(as: type, locale: locale)
+}
+
+/// "8 reps at −20 kg"
+func setText(_ set: WorkoutSet, as type: WeightType, locale: Locale = .current) -> String {
+    counted(set.reps, "rep") + written(set.weight, as: type, locale: locale)
 }
 
 /// "3 sets of 10, 10 and 8 at 80 kg"

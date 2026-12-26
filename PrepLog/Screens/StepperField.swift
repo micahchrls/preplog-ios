@@ -8,7 +8,11 @@ struct StepperField: View {
     var keyboard = UIKeyboardType.numberPad
     /// What the number counts, under it. VoiceOver reads it with the label, unless the label says it already.
     var caption: String?
+    /// Runs when the field is left.
+    var left: () -> Void = {}
     let step: (Int) -> Void
+
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 0) {
@@ -17,6 +21,8 @@ struct StepperField: View {
                 TextField(label, text: $text, prompt: Text(prompt).foregroundStyle(.secondaryText))
                     .accessibilityLabel(spokenLabel)
                     .keyboardType(keyboard)
+                    .focused($isFocused)
+                    .onChange(of: isFocused) { if !isFocused { left() } }
                     .multilineTextAlignment(.center)
                     .fontWeight(text.isEmpty ? .regular : .semibold)
                     .frame(minWidth: 44, minHeight: 44)

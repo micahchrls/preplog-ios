@@ -14,6 +14,8 @@ enum LogError: Error {
     case invalid
     /// Nothing was written.
     case couldNotSave(any Error)
+    /// Nothing was written, because an earlier save couldn't be read back. Opening the app again reads it.
+    case needsReopening
     /// The file holds something this version of the app doesn't understand.
     case unreadable
 }
@@ -128,9 +130,8 @@ enum LogError: Error {
 
     /// Everything one action writes goes into one save, and the screens then show what is really in the file.
     private func saveOnce(_ write: (ModelContext) throws -> Void, thenRead read: (ModelContext) throws -> Void) throws {
-        // The screens still ask for what was just saved, so it would be entered and saved twice. The message says to open
-        // the app again.
-        guard !isOutOfDate else { throw LogError.couldNotSave(LogError.unreadable) }
+        // The screens still ask for what was just saved, so it would be entered and saved twice.
+        guard !isOutOfDate else { throw LogError.needsReopening }
         let context = newContext()
         do {
             try write(context)

@@ -57,6 +57,16 @@ final class LogFlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Save"].isEnabled, "nothing is chosen for an unknown weight")
         app.buttons["Added"].tap()
         try audit("Log form", in: app)
+        // The first weight fills the other sets. Coming back to it later corrects only that one (R57).
+        let weight = app.textFields["Set 1 weight, kg"]
+        weight.tap()
+        weight.typeText("5")
+        XCTAssertEqual(app.textFields["Set 2 weight, kg"].value as? String, "5")
+        app.textFields["Set 1 reps"].tap()
+        weight.tap()
+        weight.typeText("5")
+        XCTAssertEqual(weight.value as? String, "55")
+        XCTAssertEqual(app.textFields["Set 2 weight, kg"].value as? String, "5")
 
         app.terminate()
         app = launch(failingSaves: true)

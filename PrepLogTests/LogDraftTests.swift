@@ -85,6 +85,25 @@ import Testing
         #expect(weights(draft) == ["85", "80", "80"])
     }
 
+    /// The others aren't empty any more once the first weight is in, so a correction must not change them (R57).
+    @Test func correctingTheFirstWeightLaterLeavesTheOthersAlone() {
+        var draft = draft()
+        let first = draft.rows[0].id
+        draft.setWeight("80", of: first)
+        draft.endEntry()
+        draft.setWeight("82.5", of: first)
+        #expect(weights(draft) == ["82.5", "80", "80"])
+    }
+
+    @Test func aStepAfterTypingCorrectsOneSet() {
+        var draft = draft()
+        let first = draft.rows[0].id
+        draft.setWeight("80", of: first)
+        draft.stepWeight(of: first, by: 1)
+        draft.stepWeight(of: first, by: 1)
+        #expect(weights(draft) == ["85", "80", "80"])
+    }
+
     @Test func onlyEmptySetsAreFilled() {
         var draft = draft(start: kg(6000))
         let ids = draft.rows.map(\.id)

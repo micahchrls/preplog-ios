@@ -60,6 +60,7 @@ import Testing
     }
 
     /// "80 kg" on a barbell isn't 80 kg added to a pull-up, so the Log form must not start with it (R57).
+    /// That goes for every day, because an exercise has one weight type for all of them.
     @Test func anotherWeightTypeForgetsTheOldStartingWeights() throws {
         var dip = curl
         dip.startingWeight = Weight(hundredths: 3000, unit: .kg)

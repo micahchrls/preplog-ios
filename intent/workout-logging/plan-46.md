@@ -217,9 +217,22 @@ struct LogDraft { struct Row: Identifiable { let id: Int; var weight: String; va
 
 **Only your iPhone can prove:** one real workout in airplane mode, logs after a restart, VoiceOver as heard, and the − and + buttons with sweaty hands.
 
-## Changed after the code review
+## Changed while building
 
-- Once something was saved but couldn't be read back, the workout log refuses to save more until the app is opened again. Today still shows the old state then, so the same sets would be entered twice.
-- If an exercise without logs gets another weight type, its old starting weights are forgotten, also in today's own copy of the plan. "80 kg" on a barbell isn't 80 kg added to a pull-up, so the form starts empty (R57). R11 still holds for everything else in that copy.
+- **Loading** reads each table once and groups it, instead of prefetching the links. It is more than twice as fast with five years of logs.
+- **Apple's audit** runs on Today and the Log form in the first UI test, at the normal text size. At the largest size it reports "Assisted" as clipped although it shows in full, so pictures cover that size. On the Log form it also skips "element not found", because the "kg" and "reps" under the numbers are hidden from VoiceOver. The field's own label says them: "Set 1 weight, kg".
+- **UI test 1** looks for the row's VoiceOver label ("2 of 3 sets") and the total, not for the text "2 of 3 sets logged".
+- **FirstVersionTests** also compares the model with the saved file, because SwiftData silently accepts some edits, such as a new optional field.
+- **"Filled in from your plan."** shows only while nothing is saved for that exercise. After that, the weight comes from the last saved set.
+- **More files:** Weight.swift, PlannedText.swift, ChoiceMenu.swift.
+- **One more text to approve:** "Use whole reps, 1 or more."
+
+## Changed after the reviews
+
+
+- Once something was saved but couldn't be read back, the workout log refuses to save more until the app is opened again. Today still shows the old state then, so the same sets would be entered twice. New text: "Nothing was saved this time. Close PrepLog and open it again."
+- If an exercise without logs gets another weight type, its old starting weights are forgotten, on every day, also in a day's own copy of the plan. "80 kg" on a barbell isn't 80 kg added to a pull-up, so the form starts empty (R57). This is the one exception to R11, and never touches an exercise that was logged.
+- Leaving the weight field ends the filling, and so does going from typing to + or −. Correcting set 1 later no longer changes the other sets (R57).
+- The saved sets in the form read "8 reps at −20 kg". Only VoiceOver says "20 kg of assistance" (R63).
 - + and − do nothing on text that isn't a number yet, such as "82,".
 - Weights and reps are read in the digits of any region, such as "٨٢٫٥", because the form fills them in that way.
