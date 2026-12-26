@@ -125,9 +125,11 @@ enum RoutineReader {
     private static func simplified(_ line: String) -> String {
         line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             .replacing(/[–—−‐‑]/, with: "-")
-            .replacing(/[×X]/, with: "x")
+            .replacing("×", with: "x")
+            // Only between numbers, so that "TRX row" keeps its capital.
+            .replacing(/(\d ?)X(?= ?\d)/) { "\($0.output.1)x" }
             .replacing(/^(?:[-•*·◦]|\d{1,2}[.)])\s/, with: "")
-            .replacing(/^(?:\[[ x]?\]|[☐☑✓✔]) ?/, with: "")
+            .replacing(/^(?:\[[ xX]?\]|[☐☑✓✔]) ?/, with: "")
     }
 
     private struct Heading {
