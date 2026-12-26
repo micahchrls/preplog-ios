@@ -35,11 +35,7 @@ enum SaveFailure {
 
 extension View {
     func alert(for failure: Binding<SaveFailure?>, saving thing: String) -> some View {
-        alert(
-            failure.wrappedValue?.title(for: thing) ?? "",
-            isPresented: Binding(get: { failure.wrappedValue != nil }, set: { if !$0 { failure.wrappedValue = nil } }),
-            presenting: failure.wrappedValue
-        ) { _ in
+        alert(failure.wrappedValue?.title(for: thing) ?? "", item: failure) { _ in
             Button("OK") {}
         } message: {
             Text($0.message)

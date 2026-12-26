@@ -80,7 +80,7 @@ struct LogFormView: View {
 
     private var savedSets: some View {
         Section {
-            ForEach(Array(exercise.saved.enumerated()), id: \.offset) { index, set in
+            ForEach(exercise.saved.enumerated(), id: \.offset) { index, set in
                 SideBySide {
                     Text("Set \(index + 1)")
                 } trailing: {
