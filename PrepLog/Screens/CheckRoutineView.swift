@@ -35,6 +35,7 @@ struct CheckRoutineView: View {
                     ForEach(day.lines) { line in
                         CheckRow(
                             line: line, problem: draft.problem(with: line), weightType: weightType(of: line),
+                            isWeightTypeFixed: draft.kind(of: line.name).isWeightTypeFixed,
                             mainMuscle: mainMuscle(of: line)
                         ) {
                             correction = LineCorrection(
@@ -75,8 +76,10 @@ struct CheckRoutineView: View {
 
     private var summary: String {
         let exercises = draft.days.reduce(0) { $0 + $1.lines.count }
+        let hasFixed = draft.days.contains { $0.lines.contains { draft.kind(of: $0.name).isWeightTypeFixed } }
         return
             "\(counted(draft.days.count, "day")), \(counted(exercises, "exercise")). Check each weight type and main muscle."
+            + (hasFixed ? " Exercises with logs keep their weight type." : "")
     }
 
     private func weightType(of line: ReadLine) -> Binding<WeightType> {
@@ -177,6 +180,7 @@ private struct CheckRow: View {
     let line: ReadLine
     let problem: String?
     @Binding var weightType: WeightType
+    let isWeightTypeFixed: Bool
     @Binding var mainMuscle: MainMuscle?
     let correct: () -> Void
     let leaveOut: () -> Void
@@ -226,8 +230,13 @@ private struct CheckRow: View {
         )
     }
 
-    private var typePicker: some View {
-        WeightTypePicker(label: "Weight type of \(line.name)", selection: $weightType)
+    @ViewBuilder private var typePicker: some View {
+        let label = "Weight type of \(line.name)"
+        if isWeightTypeFixed {
+            FixedWeightType(label: label, type: weightType)
+        } else {
+            WeightTypePicker(label: label, selection: $weightType)
+        }
     }
 
     private var musclePicker: some View {

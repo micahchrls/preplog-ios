@@ -75,13 +75,15 @@ enum LogError: Error {
         return nil
     }
 
-    /// Saves a routine that starts today. An earlier one stays, so earlier days keep their plan.
+    /// Saves a routine that starts today, or tomorrow if today already has a log (R93). An earlier one stays, so
+    /// earlier days keep their plan.
     @discardableResult
     func saveRoutine(_ days: [RoutineDay]) throws -> Routine {
-        guard Self.isValid(days) else { throw LogError.invalid }
+        guard Self.isValid(days), keepsWeightTypes(days) else { throw LogError.invalid }
         let today = today
+        let start = trainingDay(on: today)?.hasLogs == true ? today.adding(days: 1) : today
         try saveOnce {
-            try write(days, startingOn: today, in: $0)
+            try write(days, startingOn: start, in: $0)
         } thenRead: {
             try load(from: $0)
         }
@@ -116,6 +118,7 @@ enum LogError: Error {
             guard let plan = plans.first else { throw LogError.unreadable }
             begunDays[day] = try Self.trainingDay(
                 plan, planned: plan.exercises, logs: plan.workout?.logs ?? [], setsOf: { $0.sets })
+            exercises[name.exerciseKey]?.hasLogs = true
         }
     }
 
@@ -212,6 +215,14 @@ enum LogError: Error {
         return exercise
     }
 
+    /// An exercise with logs keeps its weight type, because another one would change what those logs mean (R70).
+    private func keepsWeightTypes(_ days: [RoutineDay]) -> Bool {
+        days.flatMap(\.exercises).allSatisfy { item in
+            guard let known = exercises[item.name.exerciseKey], known.hasLogs else { return true }
+            return known.weightType == item.weightType
+        }
+    }
+
     private static func isValid(_ days: [RoutineDay]) -> Bool {
         guard !days.isEmpty, Set(days.map(\.weekday)).count == days.count else { return false }
         return days.allSatisfy { day in
@@ -236,7 +247,10 @@ enum LogError: Error {
 
     /// Reads everything before changing anything, so a failure leaves the screens as they were.
     private func load(from context: ModelContext) throws {
-        let exercises = try context.fetch(FetchDescriptor<Exercise>()).map { try Self.known($0) }
+        let logged = Set(try context.fetch(FetchDescriptor<Log>()).compactMap { $0.exercise?.persistentModelID })
+        let exercises = try context.fetch(FetchDescriptor<Exercise>()).map {
+            try Self.known($0, hasLogs: logged.contains($0.persistentModelID))
+        }
         let versions = try context.fetch(FetchDescriptor<RoutineVersion>(sortBy: [SortDescriptor(\.startsOn)]))
         let routines = try versions.map { try Self.routine($0) }
         let begunDays = try begunDays(in: context)
@@ -245,11 +259,12 @@ enum LogError: Error {
         self.begunDays = Dictionary(begunDays.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
-    private static func known(_ exercise: Exercise) throws -> KnownExercise {
+    private static func known(_ exercise: Exercise, hasLogs: Bool = false) throws -> KnownExercise {
         guard let weightType = WeightType(rawValue: exercise.weightTypeRaw),
             let mainMuscle = MainMuscle(rawValue: exercise.mainMuscleRaw)
         else { throw LogError.unreadable }
-        return KnownExercise(name: exercise.name, weightType: weightType, mainMuscle: mainMuscle)
+        return KnownExercise(
+            name: exercise.name, weightType: weightType, mainMuscle: mainMuscle, hasLogs: hasLogs)
     }
 
     /// A routine without days, or a day without exercises, was never saved like that. Something is missing.

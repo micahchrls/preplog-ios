@@ -8,7 +8,7 @@ struct RoutineView: View {
         NavigationStack {
             if let routine = log.routine {
                 List {
-                    ScreenTitle("Routine", detail: "Repeats every week.")
+                    ScreenTitle("Routine", detail: detail(of: routine))
                     ForEach(Weekday.allCases, id: \.self) { weekday in
                         if let day = routine.days.first(where: { $0.weekday == weekday }) {
                             Section {
@@ -35,6 +35,12 @@ struct RoutineView: View {
                 .navigationTitle("Routine")
             }
         }
+    }
+
+    /// Pasted after today's first log, it starts tomorrow (R93). A date, because "tomorrow" would be wrong a day later.
+    private func detail(of routine: Routine) -> String {
+        let repeats = "Repeats every week."
+        return routine.startsOn > log.today ? "Starts \(routine.startsOn.title). \(repeats)" : repeats
     }
 }
 
