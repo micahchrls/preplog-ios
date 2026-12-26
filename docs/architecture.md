@@ -81,6 +81,8 @@ flowchart TB
   class live,siri,notif,model outside
 ```
 
+**Privacy manifest (planned):** the app target contains `PrivacyInfo.xcprivacy`, which declares `UserDefaults` for Settings (R135). The card extension needs its own only if it uses an API on Apple's list [7]. As planned, it doesn't.
+
 ### How the app and the card share the saved log
 
 They don't share the file. The card never opens it.
@@ -328,7 +330,7 @@ sequenceDiagram
 
 ## Siri comes last (planned)
 
-Siri is one folder. Without it, the app builds and does everything in R1 to R114. If the [gym test](../intent/workout-logging/gym-test.md) changes or drops voice, only this changes:
+Siri is one folder. Without it, the app builds and does everything in R1 to R114 and R133 to R135. If the [gym test](../intent/workout-logging/gym-test.md) changes or drops voice, only this changes:
 
 - **The folder:** the phrases, the sentence reader and the spoken replies.
 - **One optional field on the exercise,** "still to be checked", and its row on Today, Day and Exercise (R122). An empty field can be added to the saved log later, so version 1 leaves it out.
@@ -382,3 +384,4 @@ Apple's documentation, read on 2026-12-26:
 4. [Scheduling a Live Activity](https://developer.apple.com/documentation/activitykit/activity/request(attributes:content:pushtype:style:alertconfiguration:start:)), iOS 26 and later
 5. [Scheduling a notification locally from your app](https://developer.apple.com/documentation/usernotifications/scheduling-a-notification-locally-from-your-app)
 6. [SystemLanguageModel](https://developer.apple.com/documentation/foundationmodels/systemlanguagemodel)
+7. [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)

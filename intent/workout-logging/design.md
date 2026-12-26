@@ -148,6 +148,7 @@ Three tabs: **Today**, **Dashboard**, **Routine**. Settings opens from the gear 
 ## Settings and Export CSV
 
 - **For:** the nudge and its time (23), the main unit (9), one CSV file (25).
+- **Last rows, in this order:** Privacy Policy, Support, Licenses. The first two open a page outside the app (spec, R133 and R134).
 - **States:** notifications off in iOS (says so and opens iOS Settings), nothing to export yet, export failed.
 
 ## Voice or card first
