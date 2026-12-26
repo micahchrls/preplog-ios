@@ -58,3 +58,15 @@ import Testing
         #expect(AppSettings(defaults: defaults, locale: Locale(identifier: "nl_NL")).mainUnit == .lb)
     }
 }
+
+extension WeightTests {
+    /// R58: an empty bar is 0, a dumbbell is never 0, and only bodyweight has assistance.
+    @Test(arguments: [
+        (0, WeightType.barbellOrMachine, true), (-500, .barbellOrMachine, false), (8000, .barbellOrMachine, true),
+        (0, .dumbbell, false), (200, .dumbbell, true), (-200, .dumbbell, false),
+        (0, .bodyweight, true), (500, .bodyweight, true), (-2000, .bodyweight, true),
+    ])
+    func knowsWhichWeightsATypeCanHave(hundredths: Int, type: WeightType, allowed: Bool) {
+        #expect(Weight(hundredths: hundredths, unit: .kg).isAllowed(for: type) == allowed)
+    }
+}

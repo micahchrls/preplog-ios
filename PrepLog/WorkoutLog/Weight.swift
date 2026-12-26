@@ -29,6 +29,15 @@ nonisolated extension Weight {
         self.init(hundredths: (whole * 100 + fraction) * (isNegative ? -1 : 1), unit: unit)
     }
 
+    /// An empty bar is 0, a dumbbell always weighs something, and only bodyweight can have assistance (R58).
+    func isAllowed(for type: WeightType) -> Bool {
+        switch type {
+        case .barbellOrMachine: hundredths >= 0
+        case .dumbbell: hundredths > 0
+        case .bodyweight: true
+        }
+    }
+
     /// "80 kg", "30 kg each", "bodyweight", "+5 kg" or "−20 kg".
     func text(as type: WeightType, locale: Locale = .current) -> String {
         let amount = "\(number(locale: locale)) \(unit.rawValue)"
