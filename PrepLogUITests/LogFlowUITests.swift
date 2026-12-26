@@ -107,6 +107,7 @@ final class LogFlowUITests: XCTestCase {
         tap("Save")
         let done = app.buttons["Pull-up, done, 3 sets of 8 with 2,5 kg of assistance, 2 of 2 sets"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertFalse(done.isSelected, "iOS reads a check mark symbol as “selected”")
         picture("Today, one exercise done")
     }
 }

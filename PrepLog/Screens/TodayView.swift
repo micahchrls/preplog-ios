@@ -162,7 +162,7 @@ private struct ExerciseRow: View {
             if exercise.isDone {
                 // Not a Label, which a list gives a wide gap and a shorter line under the row.
                 HStack(spacing: 4) {
-                    Image(systemName: "checkmark").imageScale(.small)
+                    Image(systemName: "checkmark").imageScale(.small).accessibilityHidden(true)
                     Text("Done")
                 }
                 .fontWeight(.medium)
