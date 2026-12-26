@@ -16,4 +16,4 @@ Spec: R89 in `intent/workout-logging/spec.md`.
 
 ## Risk
 
-Low. The absurd line is now accepted as written and shows on Check Routine, where it can be corrected or left out. No limit on reps and no new text: the spec sets none.
+Low. The absurd line is now accepted as written and shows on Check Routine, where tapping it opens the correction form. The form takes numbers below 1000, so both rep fields have to be retyped there, as for a plain "3x5000" today. No limit on reps and no new text: the spec sets none.
