@@ -80,6 +80,13 @@ enum RoutineReader {
                 continue
             }
 
+            if isMisspelledDay(line) {
+                // The lines below must not join the day above.
+                weekday = nil
+                result.unread.append(unread("Is this a day? Check the spelling.", canFix: false))
+                continue
+            }
+
             guard let day = weekday else {
                 result.unread.append(unread("No day above this line.", canFix: false))
                 continue
@@ -143,11 +150,18 @@ enum RoutineReader {
 
     /// "Monday", "Mon", "Tues" and so on, with whatever comes after it.
     private static func day(atStartOf text: String) -> (weekday: Weekday, rest: String)? {
-        let pattern = /(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:day)?\b(.*)/.ignoresCase()
+        let pattern = /(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:days?)?\b(.*)/.ignoresCase()
         guard let match = text.wholeMatch(of: pattern),
             let weekday = Weekday.allCases.first(where: { $0.name.lowercased().hasPrefix(match.1.lowercased()) })
         else { return nil }
         return (weekday, String(match.2))
+    }
+
+    /// "Wednsday" or "Thrusday": at most two letters away from a day's name.
+    private static func isMisspelledDay(_ line: String) -> Bool {
+        guard !line.contains(/\d ?x ?\d/) else { return false }
+        let word = line.lowercased().prefix { $0.isLetter }
+        return Weekday.allCases.contains { word.difference(from: $0.name.lowercased()).count <= 2 }
     }
 
     private struct Found {
@@ -186,7 +200,7 @@ enum RoutineReader {
         guard sets <= mostSets else { return .failure(Problem(reason: "More than \(mostSets) sets.", name: name)) }
 
         // "3x8 - 12" is a range, but "3x10 - 60" is more likely a weight.
-        if match.4 == " - " && repsTo > 2 * repsFrom {
+        if let dash = match.4, dash != "-", repsTo > 2 * repsFrom {
             return .failure(Problem(reason: "Couldn’t read “- \(repsTo)\(match.6)”.", name: name))
         }
 

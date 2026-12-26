@@ -116,6 +116,13 @@ final class RoutineFlowUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Save"].isEnabled)
         app.buttons["Leave Out, Pull-up"].tap()
         XCTAssertTrue(app.buttons["Save"].isEnabled)
+
+        // And a line that was read can be corrected too.
+        app.buttons["Pull-up, 3 sets of 8, no weight yet"].tap()
+        XCTAssertTrue(app.navigationBars["Exercise"].waitForExistence(timeout: 5))
+        app.buttons["More reps, from"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Pull-up, 3 sets of 9, no weight yet"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -174,9 +181,10 @@ final class RoutineFlowUITests: XCTestCase {
     /// R109: every screen scrolls and no action is lost.
     @MainActor
     func testEveryScreenWorksInDarkModeAtTheLargestTextSize() throws {
-        let before = XCUIDevice.shared.appearance
+        // A new simulator reports "unspecified" here, and setting that back would leave it dark.
+        let wasDark = XCUIDevice.shared.appearance == .dark
         XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = before }
+        defer { XCUIDevice.shared.appearance = wasDark ? .dark : .light }
         try walkThroughEveryScreen(in: launch(largestText: true)) { _ in }
     }
 

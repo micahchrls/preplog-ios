@@ -97,6 +97,7 @@ import Testing
         ("Bench press 80 3x10", "Couldn’t read “80”."),
         ("Bench press 3x10 - 60", "Couldn’t read “- 60”."),
         ("Bench press 3x10 - 60 kg", "Couldn’t read “- 60 kg”."),
+        ("Bench press 3x10- 60", "Couldn’t read “- 60”."),
         ("Squat 100x5", "More than 20 sets."),
         ("Squat 0x5", "No sets and reps found."),
         ("Squat 3x0", "No sets and reps found."),
@@ -182,12 +183,24 @@ import Testing
         #expect(result.unread.isEmpty)
     }
 
-    @Test(arguments: ["Mon: Legs", "mon Legs", "MONDAY - Legs", "Monday – Legs", "Monday, Legs", "- Monday: Legs"])
+    @Test(arguments: [
+        "Mondays: Legs", "Mon: Legs", "mon Legs", "MONDAY - Legs", "Monday – Legs", "Monday, Legs", "- Monday: Legs",
+    ])
     func readsTheUsualWaysToWriteADay(heading: String) {
         let result = read("\(heading)\nSquat 3x5")
         #expect(result.titles == [.monday: "Legs"])
         #expect(result.lines.count == 1)
         #expect(result.unread.isEmpty)
+    }
+
+    /// Otherwise its exercises would join the day above, and leaving out the heading would hide that.
+    @Test(arguments: ["Wednsday: Arms", "Thrusday", "Tusday - Arms"])
+    func aMisspelledDayDoesNotAddToTheDayAbove(heading: String) {
+        let result = read("Monday: Legs\nSquat 3x5\n\(heading)\nCurl 3x10")
+        #expect(result.lines.map(short) == ["Squat 3 5-5"])
+        #expect(result.unread.map(\.text) == [heading, "Curl 3x10"])
+        #expect(result.unread.map(\.reason) == ["Is this a day? Check the spelling.", "No day above this line."])
+        #expect(result.unread.allSatisfy { !$0.canFix })
     }
 
     @Test func aWordThatStartsLikeADayIsNotADay() {

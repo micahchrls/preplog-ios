@@ -72,6 +72,16 @@ import Testing
         #expect((form.weightType, form.mainMuscle) == (.dumbbell, .abs), "what the lifter picked stays")
     }
 
+    /// Otherwise changing 10 to 8 would quietly make a range of 8 to 10.
+    @Test func fixedRepsStayFixedWhenTheyChange() {
+        let line = ReadLine(id: 1, weekday: .monday, name: "Row", sets: 3, repsFrom: 10, repsTo: 10)
+        let kind = DraftKind(weightType: .barbellOrMachine, mainMuscle: .back)
+        var form = LineCorrection(correcting: line, kind: kind, mainUnit: .kg)
+        #expect(form.line == line)
+        form.repsFrom = "8"
+        #expect((form.line?.repsFrom, form.line?.repsTo) == (8, 8))
+    }
+
     @Test func aRangeStartsFromTheLowestReps() throws {
         var form = try fixing()
         form.repsFrom = "8"

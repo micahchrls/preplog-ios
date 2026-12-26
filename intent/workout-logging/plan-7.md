@@ -169,6 +169,11 @@ docs/adr/0005-guard-the-log-against-silent-changes.md, docs/architecture.md
 - `ContrastTests` calculates contrast from the colors. Apple's audit measures it from the screen, where iOS blurs text under its bars.
 - Titles on Today and Routine are rows in the list, because iOS cuts a long title off at the largest text sizes.
 - `KeepsTopBar` keeps Save and Done in sight on a closed iPhone Duo, which slides the top bar away while scrolling.
+- The spec review found that correcting fixed reps could make a range, and that lines under a misspelled day joined the day above. Both are fixed. New reason: "Is this a day? Check the spelling."
+- Saving also replaces a routine that starts later than today, which happens after a flight over the date line or a corrected date. If the iPhone's date is wrong and too early, that removes newer routines.
+- There is no `weightsComeBackExactly`, because the reopening test already checks weights. `testPasteCheckAndSave` types a short routine to stay fast; the whole sample is a unit test, and I pasted it once by hand.
+- `LaunchOptions` imports SwiftData too, for the failing save in tests.
+- More new texts: "No exercise name found.", "Only bodyweight exercises can start at “bodyweight”.", "Use a number with at most two decimals.", "“Reps, to” is below “Reps, from”.", "Leave “Reps, to” empty for fixed reps." and "Couldn’t Show Your Routine. It was saved, but PrepLog couldn’t read it back. Close PrepLog and open it again."
 - `/code-review` found 10 bugs, all fixed with a test. The last three rows of the reading rules come from it. A line with a problem can also be left out, and Fix Line says why Done is off.
 - Fix Line has a kg/lb choice, and an empty "Reps, to" means fixed reps.
 

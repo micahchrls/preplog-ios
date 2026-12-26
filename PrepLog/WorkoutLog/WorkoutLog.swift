@@ -74,7 +74,12 @@ enum LogError: Error {
             throw LogError.couldNotSave(error)
         }
         // Read back from the file, so the screens show what was really written.
-        try load(from: newContext())
+        do {
+            try load(from: newContext())
+        } catch {
+            // Never the error itself, because the screen would then say that nothing was saved.
+            throw LogError.unreadable
+        }
         guard let saved = routine else { throw LogError.unreadable }
         return saved
     }

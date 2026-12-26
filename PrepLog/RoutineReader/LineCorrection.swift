@@ -49,7 +49,7 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         filledIn = kind
         sets = String(line.sets)
         repsFrom = String(line.repsFrom)
-        repsTo = String(line.repsTo)
+        repsTo = line.repsTo == line.repsFrom ? "" : String(line.repsTo)
         startingWeight = line.startingWeight?.typed(locale: locale) ?? ""
         unit = line.startingWeight?.unit ?? mainUnit
         saysBodyweight = line.saysBodyweight

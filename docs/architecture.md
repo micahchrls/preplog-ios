@@ -370,7 +370,7 @@ Only two places ever use the model, and both work without it.
 
 ## Not covered by the spec or design
 
-If the saved log can't be opened at all, the app must say so and must never start an empty one in its place. There is no screen or text for that yet. It needs one before release.
+If the saved log can't be opened at all, the app must say so and must never start an empty one in its place. For now it shows a plain message and leaves the file alone. [#33](https://github.com/micahchrls/preplog-ios/issues/33) designs the real screen, which has to be there before release.
 
 ## Decisions
 
