@@ -160,7 +160,12 @@ private struct ExerciseRow: View {
         } else {
             Text(setsText(exercise.saved, as: planned.weightType)).foregroundStyle(.secondaryText)
             if exercise.isDone {
-                Label("Done", systemImage: "checkmark").fontWeight(.medium)
+                // Not a Label, which a list gives a wide gap and a shorter line under the row.
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark").imageScale(.small)
+                    Text("Done")
+                }
+                .fontWeight(.medium)
             } else {
                 Text("\(exercise.done) of \(planned.sets) sets logged").foregroundStyle(.secondaryText)
             }

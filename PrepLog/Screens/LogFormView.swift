@@ -126,8 +126,9 @@ struct LogFormView: View {
             case .dumbbell: "The weight of one dumbbell."
             case .bodyweight: "Never includes what you weigh."
             }
-        return exercise.isDone
-            ? meaning : meaning + " Filled in from your plan. Nothing is saved until you tap Save."
+        // With saved sets, the weight comes from the last of them and not from the plan.
+        return meaning + (exercise.saved.isEmpty ? " Filled in from your plan." : "")
+            + " Nothing is saved until you tap Save."
     }
 
     private func save() {
