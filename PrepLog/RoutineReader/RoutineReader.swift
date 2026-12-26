@@ -141,7 +141,7 @@ enum RoutineReader {
     private static func heading(_ line: String) -> Heading? {
         guard let (weekday, rest) = day(atStartOf: line) else { return nil }
         let title = rest.replacing(/^ *[:,\-]? */, with: "")
-        let afterJoin = rest.replacing(/^ *(?:[\/&+,\-]|and\b|to\b)? */.ignoresCase(), with: "")
+        let afterJoin = rest.replacing(/^ *(?:[\/&+,\-]|and\b|to\b|through\b|thru\b)? */.ignoresCase(), with: "")
         return Heading(
             weekday: weekday, title: title.isEmpty ? weekday.name : title,
             isRest: title.wholeMatch(of: /\(?rest(?: ?day)?\)?[.!]?/.ignoresCase()) != nil,

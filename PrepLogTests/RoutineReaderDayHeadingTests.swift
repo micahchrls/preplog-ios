@@ -9,7 +9,9 @@ import Testing
     }
 
     /// Otherwise the second day would become a rest day without a warning.
-    @Test(arguments: ["Mon. & Thu.: Upper", "Mon.-Thu.", "Monday to Friday"])
+    @Test(arguments: [
+        "Mon. & Thu.: Upper", "Mon.-Thu.", "Monday to Friday", "Monday through Friday", "Mon thru Thu",
+    ])
     func aSecondDayIsListed(heading: String) {
         let result = read(heading)
         #expect(result.unread.map(\.text) == [heading])
