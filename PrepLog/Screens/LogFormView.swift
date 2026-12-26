@@ -69,7 +69,7 @@ struct LogFormView: View {
             if textSize.isAccessibilitySize {
                 picker.pickerStyle(.inline).labelsHidden()
             } else {
-                picker.pickerStyle(.segmented)
+                picker.pickerStyle(.segmented).controlSize(.large).frame(minHeight: 44)
             }
         } footer: {
             if draft.kind == nil {
@@ -162,7 +162,8 @@ private struct NewSetRow: View {
             stacked
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
+                // Just fits an iPhone that is 390 pt wide.
+                HStack(spacing: 4) {
                     menu("\(number)")
                     fields
                 }
