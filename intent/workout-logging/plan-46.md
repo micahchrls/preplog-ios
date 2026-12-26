@@ -55,6 +55,7 @@ V1 is final from the first real log, so I checked it against every later ticket.
 **New texts, for your approval** (the rest is from the mockup):
 - "Filled in from your plan. Nothing is saved until you tap Save."
 - "Choose No Weight, Added or Assisted."
+- "Use whole reps, 1 or more."
 - "Added weight must be above 0." and "Assistance must be above 0."
 - "Couldn’t Save Your Log. Nothing was saved. Everything you entered is still here."
 - "Couldn’t Show Your Log. It was saved, but PrepLog couldn’t read it back. Close PrepLog and open it again."
