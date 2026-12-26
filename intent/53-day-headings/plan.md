@@ -2,6 +2,8 @@
 
 Issue: [micahchrls/preplog-ios#53](https://github.com/micahchrls/preplog-ios/issues/53)
 
+Spec: R89 and R91 in `intent/workout-logging/spec.md`.
+
 ## Acceptance criteria
 
 - A heading that names two days with full stops ("Mon. & Thu.: Upper") or with "to" ("Monday to Friday") is listed as unread: "Only Monday was read. Give each day its own lines."
