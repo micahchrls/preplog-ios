@@ -2,6 +2,8 @@
 
 Issue: [micahchrls/preplog-ios#55](https://github.com/micahchrls/preplog-ios/issues/55)
 
+Spec: R89 in `intent/workout-logging/spec.md`.
+
 ## Acceptance criteria
 
 - Reading "Squat 3x5000000000000000000 - 6000000000000000000" doesn't crash.
