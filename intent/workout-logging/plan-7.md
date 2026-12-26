@@ -149,7 +149,7 @@ PrepLog/WorkoutLog/  Day, Weight, ExerciseKind, Routine, LogSchema, LogStore, Wo
 PrepLog/RoutineReader/  RoutineReader, RoutineDraft, ExerciseSuggestion, LineCorrection
 PrepLog/Screens/  RootView, CannotOpenLogView, TodayView, RoutineView,
                   PasteRoutineView, CheckRoutineView, LineCorrectionView, MessageView,
-                  BrickMarks, ChoiceMenu, SideBySide, StepperField, PlannedText
+                  BrickMarks, ChoiceMenu, SideBySide, StepperField, PlannedText, KeepsTopBar
 PrepLog/Assets.xcassets/                 AccentColor, ButtonFill, SecondaryText, Warning(Text|Background)
 PrepLogTests/  WeightTests, DayTests, LogStoreTests, SaveRoutineTests,
                ExerciseSuggestionTests, RoutineReaderTests, RoutineDraftTests,
@@ -165,6 +165,7 @@ docs/adr/0005-guard-the-log-against-silent-changes.md, docs/architecture.md
 - `ChoiceMenu` replaces SwiftUI's menu picker, which draws over the line above it at the largest text sizes.
 - `ContrastTests` calculates contrast from the colors. Apple's audit measures it from the screen, where iOS blurs text under its bars.
 - Titles on Today and Routine are rows in the list, because iOS cuts a long title off at the largest text sizes.
+- `KeepsTopBar` keeps Save and Done in sight on a closed iPhone Duo, which slides the top bar away while scrolling.
 - Fix Line has a kg/lb choice, and an empty "Reps, to" means fixed reps.
 
 ## Review focus

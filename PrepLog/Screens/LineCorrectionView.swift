@@ -81,6 +81,7 @@ struct LineCorrectionView: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(correction.pasted == nil ? "Exercise" : "Fix Line")
         .navigationBarTitleDisplayMode(.inline)
+        .keepsTopBar()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") {

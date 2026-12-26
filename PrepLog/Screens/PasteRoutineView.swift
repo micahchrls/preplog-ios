@@ -44,6 +44,7 @@ struct PasteRoutineView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Paste Routine")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsTopBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { if isEmpty { dismiss() } else { isAskingToDiscard = true } }

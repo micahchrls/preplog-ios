@@ -22,6 +22,13 @@ final class RoutineFlowUITests: XCTestCase {
         return app
     }
 
+    /// The tabs are a bar at the bottom, except on an open iPhone Duo.
+    @MainActor
+    private func openTab(_ name: String, in app: XCUIApplication) {
+        let inBar = app.tabBars.buttons[name]
+        (inBar.exists ? inBar : app.buttons[name].firstMatch).tap()
+    }
+
     @MainActor
     private func enter(_ routine: String, in app: XCUIApplication) {
         app.buttons["Paste Routine"].tap()
@@ -38,7 +45,7 @@ final class RoutineFlowUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.staticTexts["No routine yet"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Paste Routine"].isHittable)
-        app.tabBars.buttons["Routine"].tap()
+        openTab("Routine", in: app)
         XCTAssertTrue(app.staticTexts["Paste it from Notes or a message, the way you already write it."].exists)
     }
 
@@ -81,7 +88,7 @@ final class RoutineFlowUITests: XCTestCase {
 
     @MainActor
     private func checkToday(in app: XCUIApplication) {
-        app.tabBars.buttons["Today"].tap()
+        openTab("Today", in: app)
         XCTAssertTrue(app.staticTexts["Back"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Thursday 14 January"].exists)
         let rows = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH '0 of 3 sets'"))
@@ -164,7 +171,7 @@ final class RoutineFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["No routine yet"].waitForExistence(timeout: 5))
         try visit("Today, no routine")
-        app.tabBars.buttons["Routine"].tap()
+        openTab("Routine", in: app)
         try visit("Routine, no routine")
         tap("Paste Routine")
         let field =
@@ -196,7 +203,7 @@ final class RoutineFlowUITests: XCTestCase {
         for _ in 0..<8 where !app.staticTexts["Sunday: rest"].isHittable { app.swipeUp() }
         app.swipeUp()
         try visit("Routine")
-        app.tabBars.buttons["Today"].tap()
+        openTab("Today", in: app)
         XCTAssertTrue(app.staticTexts["Chest and back"].waitForExistence(timeout: 5))
         try visit("Today")
     }

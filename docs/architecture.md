@@ -1,6 +1,6 @@
 # Architecture: PrepLog
 
-Status: **planned**. Nothing here is built yet; the repo holds only Xcode's template app. "(planned)" comes off a part in the PR that builds it.
+Status: **partly built**. The app can read, check and save a routine, and shows today's plan. "(planned)" comes off a part in the PR that builds it.
 
 From: [spec](../intent/workout-logging/spec.md), [design](../intent/workout-logging/design.md) and [decisions](../intent/workout-logging/decisions.md). Terms are in the [glossary](../GLOSSARY.md). R-numbers are the spec's requirements. This file is the source of truth; any draw.io copy is made from it.
 
@@ -11,12 +11,12 @@ From: [spec](../intent/workout-logging/spec.md), [design](../intent/workout-logg
 - Every way of logging goes through one part, the **workout log**. All the rules are there and nowhere else.
 - Siri is one folder on top. Nothing depends on it.
 
-## System context (planned)
+## System context
 
 ```mermaid
 flowchart TB
   lifter(["Lifter"])
-  preplog["PrepLog (planned)<br>logs workouts, compares with last time"]
+  preplog["PrepLog<br>logs workouts, compares with last time"]
   live["Lock Screen and Dynamic Island<br>iOS Live Activities"]
   siri["Siri<br>built last"]
   notif["iOS notifications"]
@@ -44,16 +44,16 @@ flowchart TB
 
 Everything outside PrepLog is part of the iPhone. There are no outside services.
 
-## Containers (planned)
+## Containers
 
 ```mermaid
 flowchart TB
   lifter(["Lifter"])
-  subgraph phone["PrepLog on the iPhone (planned)"]
-    app["iPhone app (planned)<br>SwiftUI: screens, all rules, all actions"]
+  subgraph phone["PrepLog on the iPhone"]
+    app["iPhone app<br>SwiftUI: screens, all rules, all actions"]
     card["Card extension (planned)<br>WidgetKit: draws the card, no rules"]
-    store[("Saved log (planned)<br>SwiftData, in the app's own folder")]
-    settings[("Settings (planned)<br>UserDefaults")]
+    store[("Saved log<br>SwiftData, in the app's own folder")]
+    settings[("Settings<br>UserDefaults")]
   end
   live["iOS Live Activities"]
   siri["Siri<br>built last"]
@@ -95,18 +95,18 @@ So there is one reader and one writer, no App Group, and no way for the two to d
 
 Two pieces of code are compiled into both targets: the shape of the card's content, and the button's action. The extension needs the action's type to draw the button, but never runs it. The first card ticket has to show how the action reaches the workout log without building the saved log into the extension.
 
-## Parts inside the app (planned)
+## Parts inside the app
 
 These are folders in the app target, not separate packages.
 
 | Part | Does | Uses |
 |---|---|---|
-| **Workout log** | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
-| **Screens** | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
-| **Card and nudges** | Start, update and end the card, and plan notifications, as the workout log says | ActivityKit, UserNotifications |
-| **Routine reader** | Turns pasted text into a routine to check. Saves nothing | Apple's model when available |
-| **Muscle figure** | Draws the body shapes, copied from MuscleMap ([ADR 0004](adr/0004-copy-the-musclemap-shapes.md)) | Nothing |
-| **Siri** (last) | Turns speech into the same actions, and results into replies | Workout log, number check |
+| **Workout log** (routine only so far) | Holds the routine, plans, workouts and logs, and every rule. Decides what the card shows and when nudges are due | The saved log |
+| **Screens** (Today and Routine so far) | Today, Dashboard, Routine and everything under them. Show what the workout log returns | Workout log, routine reader, muscle figure |
+| **Card and nudges** (planned) | Start, update and end the card, and plan notifications, as the workout log says | ActivityKit, UserNotifications |
+| **Routine reader** (plain rules only so far) | Turns pasted text into a routine to check. Saves nothing | Apple's model when available |
+| **Muscle figure** (planned) | Draws the body shapes, copied from MuscleMap ([ADR 0004](adr/0004-copy-the-musclemap-shapes.md)) | Nothing |
+| **Siri** (planned, last) | Turns speech into the same actions, and results into replies | Workout log, number check |
 
 Three rules keep it this simple:
 
@@ -116,7 +116,9 @@ Three rules keep it this simple:
 
 There is no separate storage layer: the workout log uses SwiftData directly, and tests give it a temporary file, so they can reopen it.
 
-## One path for saving (planned)
+## One path for saving
+
+Saving a routine does steps 1, 2 and 4. The other actions, and step 3, are planned.
 
 The card, the Log form and Siri all call the same few actions: start, log, change, delete, move, save a routine. Each action does this, in this order:
 
@@ -216,7 +218,7 @@ erDiagram
 
 **In Settings, not in the log:** main unit, nudge on or off and its time, and whether the first launch and the tip were seen.
 
-## Key flows (planned)
+## Key flows
 
 ### Done as Planned (planned)
 
@@ -272,7 +274,9 @@ sequenceDiagram
 
 Today's first log starts the workout and shows the card. A log for an earlier day does neither (R13).
 
-### Pasting a routine (planned)
+### Pasting a routine
+
+The model (R90) and starting tomorrow (R93) are planned. Today only the plain rules read, and a routine starts today.
 
 ```mermaid
 sequenceDiagram

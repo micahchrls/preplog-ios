@@ -48,6 +48,7 @@ struct CheckRoutineView: View {
         }
         .navigationTitle("Check Routine")
         .navigationBarTitleDisplayMode(.inline)
+        .keepsTopBar()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save", action: trySaving)

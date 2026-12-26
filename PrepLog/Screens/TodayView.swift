@@ -37,7 +37,7 @@ struct TodayView: View {
             List {
                 ScreenTitle("Rest day", detail: today.title)
                 if let next = log.nextPlan(after: today) {
-                    Section("Next") {
+                    Section {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(next.plan.title).fontWeight(.semibold)
                             Text("\(next.day.weekday.name), \(counted(next.plan.exercises.count, "exercise"))")
@@ -45,6 +45,8 @@ struct TodayView: View {
                                 .foregroundStyle(.secondaryText)
                         }
                         .accessibilityElement(children: .combine)
+                    } header: {
+                        DayHeader("Next")
                     }
                 }
             }
@@ -84,7 +86,7 @@ struct ScreenTitle: View {
             }
             .textCase(nil)
             // Where iOS puts its own large titles.
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 0, trailing: 4))
         }
     }
 }
