@@ -112,14 +112,14 @@ Three rules keep it this simple:
 - Screens, the card's button and Siri never touch the saved log directly.
 - It is created when the app's process starts, not when a screen appears, because a tap on the card can start the app without any screen.
 
-There is no separate storage layer: the workout log uses SwiftData directly, and tests give it a store in memory.
+There is no separate storage layer: the workout log uses SwiftData directly, and tests give it a temporary file, so they can reopen it.
 
 ## One path for saving (planned)
 
 The card, the Log form and Siri all call the same few actions: start, log, change, delete, move, save a routine. Each action does this, in this order:
 
 1. **Check.** Every set has reps, and a weight unless it is bodyweight (R10). A card tap must still match what the card offers (R33).
-2. **Save.** Write to disk at once. If that fails, undo the change in memory and return an error, so nothing is ever called saved when it isn't (R108).
+2. **Save.** Work in a fresh SwiftData context and write to disk at once. If that fails, throw the context away and return an error, so nothing is ever called saved when it isn't (R108, [ADR 0005](adr/0005-guard-the-log-against-silent-changes.md)).
 3. **Follow.** Signal that the log changed. "Card and nudges" picks that up, asks what to show and when to remind, and tells iOS. The action waits for this before it finishes, because iOS may pause the app right after. If iOS refuses, the log is still saved.
 4. **Return what was saved.** The card's last line and Siri's reply are built from this, never from what was asked.
 
@@ -131,7 +131,7 @@ The card, the Log form and Siri all call the same few actions: start, log, chang
 | What one tap saves | One "offer" per exercise. The card shows it, the Log form is filled with it, and a tap is checked against it (R21 to R26, R56) |
 | Undo | Delete, applied to today's most recent log. Delete Log uses the same delete. Only Siri offers it as "undo" (R66, R125) |
 
-## Data model (planned)
+## Data model
 
 ```mermaid
 erDiagram
@@ -146,12 +146,12 @@ erDiagram
   LOG ||--|{ SET : "has"
 
   EXERCISE {
-    text name UK "ignores capitals"
+    text name "one of each, ignoring capitals"
     choice weightType "barbell or machine, dumbbell, bodyweight"
     choice mainMuscle "one of ten"
   }
   ROUTINE_VERSION {
-    day startsOn UK
+    day startsOn "one per day"
   }
   PLANNED_DAY {
     int weekday
@@ -162,17 +162,17 @@ erDiagram
     int sets
     int repsFrom
     int repsTo "same as repsFrom if fixed"
-    decimal startingWeight "empty if none was given"
-    choice startingUnit "kg or lb"
+    int startingWeight "in hundredths, empty if none was given"
+    choice startingUnit "kg or lb, empty without a weight"
   }
   PLAN {
-    day day UK
+    day day "one per day"
     text title
     bool movedOrMerged
     day movedTo "only on the day it left"
   }
   WORKOUT {
-    day day UK
+    day day "one per day"
     time startsAt "empty for an earlier day"
     bool cardHidden
   }
@@ -183,7 +183,7 @@ erDiagram
   SET {
     int position
     int reps
-    decimal weight "0 is an empty bar, or bodyweight alone"
+    int weight "in hundredths. 0 is an empty bar, or bodyweight alone"
     choice unit "kg or lb"
     bool warmUp
   }
@@ -203,7 +203,8 @@ erDiagram
 **Details that prevent wrong data:**
 
 - A planned exercise belongs to a planned day or to a plan, never both.
-- Days are stored as year-month-day, not as a moment, so travelling never moves them.
+- Days are stored as year-month-day, such as 20270114, not as a moment, so travelling never moves them.
+- Weights are whole hundredths, such as 8250 for 82.5 kg, so saving never changes them. "One per day" and "one of each" are checked in code, because SwiftData would overwrite a duplicate instead of refusing it ([ADR 0005](adr/0005-guard-the-log-against-silent-changes.md)).
 - "Replaced in" is the exercise named in "instead of". It fills that exercise's planned sets (R17).
 - If a new routine starts today, today's copy is made again, unless the day was moved or merged (R93).
 - The Log form shows all of an exercise's sets for that day. Changed sets stay in their own log, added sets become a new one, and a log without sets is removed. That way undo still removes one save.
@@ -371,6 +372,7 @@ If the saved log can't be opened at all, the app must say so and must never star
 - [ADR 0002](adr/0002-weight-types-and-units.md): weight types, and units as said
 - [ADR 0003](adr/0003-swiftdata-opened-only-by-the-app.md): SwiftData, opened only by the app
 - [ADR 0004](adr/0004-copy-the-musclemap-shapes.md): MuscleMap's shapes are copied in
+- [ADR 0005](adr/0005-guard-the-log-against-silent-changes.md): guards against SwiftData changing or losing data silently
 
 ## Sources
 
