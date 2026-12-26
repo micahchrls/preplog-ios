@@ -67,11 +67,7 @@ struct CheckRoutineView: View {
                 draft.put(line)
             }
         }
-        .alert(failure?.title ?? "", isPresented: isShowingFailure, presenting: failure) { _ in
-            Button("OK") {}
-        } message: {
-            Text($0.message)
-        }
+        .alert(for: $failure, saving: "Routine")
     }
 
     private var summary: String {
@@ -97,34 +93,8 @@ struct CheckRoutineView: View {
         do {
             try save(days)
             saved()
-        } catch LogError.unreadable {
-            failure = .cannotReadBack
         } catch {
-            failure = .notSaved
-        }
-    }
-
-    private var isShowingFailure: Binding<Bool> {
-        Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
-    }
-}
-
-private enum SaveFailure {
-    case notSaved
-    /// It was written, but reading it back failed. Saying that nothing was saved would be wrong.
-    case cannotReadBack
-
-    var title: String {
-        switch self {
-        case .notSaved: "Couldn’t Save Your Routine"
-        case .cannotReadBack: "Couldn’t Show Your Routine"
-        }
-    }
-
-    var message: String {
-        switch self {
-        case .notSaved: "Nothing was saved. Everything you entered is still here."
-        case .cannotReadBack: "It was saved, but PrepLog couldn’t read it back. Close PrepLog and open it again."
+            failure = SaveFailure(error)
         }
     }
 }

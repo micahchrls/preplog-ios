@@ -3,13 +3,23 @@ import SwiftUI
 
 struct TodayView: View {
     let log: WorkoutLog
+    let mainUnit: WeightUnit
     let paste: () -> Void
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var today: Day
+    @State private var opened: OpenedExercise?
 
-    init(log: WorkoutLog, paste: @escaping () -> Void) {
+    /// The day too, because today can change while the form is open.
+    private struct OpenedExercise: Identifiable {
+        let day: Day
+        let exercise: DayExercise
+        var id: String { exercise.planned.name }
+    }
+
+    init(log: WorkoutLog, mainUnit: WeightUnit, paste: @escaping () -> Void) {
         self.log = log
+        self.mainUnit = mainUnit
         self.paste = paste
         _today = State(initialValue: log.today)
     }
@@ -17,6 +27,10 @@ struct TodayView: View {
     var body: some View {
         NavigationStack {
             content
+        }
+        // Not on the list, which goes away when midnight makes today a rest day.
+        .sheet(item: $opened) {
+            LogFormView(log: log, day: $0.day, exercise: $0.exercise, mainUnit: mainUnit)
         }
         // The app can stay open past midnight.
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -26,11 +40,15 @@ struct TodayView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if let plan = log.plan(on: today) {
+        if let training = log.trainingDay(on: today) {
             List {
-                ScreenTitle(plan.title, detail: today.title)
+                ScreenTitle(training.title, detail: today.title, progress: training.progressText)
                 Section {
-                    ForEach(plan.exercises, id: \.name) { PlannedRow(exercise: $0) }
+                    ForEach(training.exercises, id: \.planned.name) { exercise in
+                        ExerciseRow(exercise: exercise) {
+                            opened = OpenedExercise(day: training.day, exercise: exercise)
+                        }
+                    }
                 }
             }
         } else if log.routine != nil {
@@ -66,10 +84,12 @@ struct TodayView: View {
 struct ScreenTitle: View {
     let title: String
     let detail: String
+    let progress: String?
 
-    init(_ title: String, detail: String) {
+    init(_ title: String, detail: String, progress: String? = nil) {
         self.title = title
         self.detail = detail
+        self.progress = progress
     }
 
     var body: some View {
@@ -83,6 +103,12 @@ struct ScreenTitle: View {
                 Text(detail)
                     .font(.callout)
                     .foregroundStyle(.secondaryText)
+                if let progress {
+                    Text(progress)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                        .padding(.top, 8)
+                }
             }
             .textCase(nil)
             // Where iOS puts its own large titles.
@@ -91,22 +117,61 @@ struct ScreenTitle: View {
     }
 }
 
-private struct PlannedRow: View {
-    let exercise: RoutineExercise
+extension TrainingDay {
+    /// Nil until the workout has started (R48).
+    fileprivate var progressText: String? {
+        guard hasLogs else { return nil }
+        return "\(setsDone) of \(counted(setsPlanned, "set"))" + (isDone ? ", plan done" : "")
+    }
+}
+
+private struct ExerciseRow: View {
+    let exercise: DayExercise
+    let open: () -> Void
+
+    private var planned: RoutineExercise { exercise.planned }
 
     var body: some View {
-        SideBySide {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.name).fontWeight(.semibold)
-                Text(exercise.planText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondaryText)
+        Button(action: open) {
+            SideBySide {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(planned.name)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.primary)
+                    detail.font(.subheadline)
+                }
+            } trailing: {
+                HStack(spacing: 8) {
+                    BrickMarks(done: exercise.done, total: planned.sets)
+                    Image(systemName: "chevron.right")
+                        .imageScale(.small)
+                        .foregroundStyle(.secondaryText)
+                }
             }
-        } trailing: {
-            BrickMarks(done: 0, total: exercise.sets)
+            .multilineTextAlignment(.leading)
+            .contentShape(.rect)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            "\(exercise.name), \(exercise.spokenPlan), \(BrickMarks.label(done: 0, total: exercise.sets))")
+        .accessibilityLabel(spoken)
+    }
+
+    @ViewBuilder private var detail: some View {
+        if exercise.saved.isEmpty {
+            Text(planned.planText).foregroundStyle(.secondaryText)
+        } else {
+            Text(setsText(exercise.saved, as: planned.weightType)).foregroundStyle(.secondaryText)
+            if exercise.isDone {
+                Label("Done", systemImage: "checkmark").fontWeight(.medium)
+            } else {
+                Text("\(exercise.done) of \(planned.sets) sets logged").foregroundStyle(.secondaryText)
+            }
+        }
+    }
+
+    private var spoken: String {
+        let sets =
+            exercise.saved.isEmpty
+            ? planned.spokenPlan : spokenSetsText(exercise.saved, as: planned.weightType)
+        let marks = BrickMarks.label(done: exercise.done, total: planned.sets)
+        return "\(planned.name), \(exercise.isDone ? "done, " : "")\(sets), \(marks)"
     }
 }

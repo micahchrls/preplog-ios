@@ -18,7 +18,10 @@ struct PrepLogApp: App {
     init() {
         let options = LaunchOptions.current
         do {
-            log = try WorkoutLog(container: LogStore.open(at: options.store), clock: options.clock, save: options.save)
+            let log = try WorkoutLog(
+                container: LogStore.open(at: options.store), clock: options.clock, save: options.save)
+            try options.prepare(log)
+            self.log = log
         } catch {
             Logger().error("Couldn't open the saved log: \(error)")
             log = nil
