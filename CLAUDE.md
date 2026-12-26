@@ -41,6 +41,16 @@ Run all of them before reporting any task complete, and paste the output. If a t
 - Code-level decisions go in `docs/adr/` (format from `/studio:domain-modeling`); domain terms go in `GLOSSARY.md`.
 - A mistake made twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line under Gotchas. Show the check fails on the real mistake. Hooks are only for rules that must hold every time. Keep this file under 200 lines; never describe architecture Claude can read from the code.
 
+## Agent skills
+
+### Issue tracker
+
+Tickets are GitHub issues in `micahchrls/preplog-ios`; intent, spec and plans stay in `intent/<slug>/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 ## Gotchas
 
 - (none yet)
