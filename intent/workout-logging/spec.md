@@ -256,9 +256,17 @@ R105. As a lifter, I want to know when a file can't be made, so that I don't thi
 
 R106. As the maker of a tool this app uses, I want my license shown, so that its terms are met. Done when: Settings has a last row, "Licenses", with the notices of MuscleMap and react-native-body-highlighter (D30).
 
+R133 to R135 are legal duties, added after the App Store check of 2026-12-26. They are not about voice. They are numbered after the Siri section so that the numbers in existing tickets stay valid.
+
+R133. As a lifter, I want to read what happens to my data, so that I can trust the app. Done when: Settings has a "Privacy Policy" row above Licenses that opens a live page outside the app. The page says what is stored on the iPhone, that nothing is sent to the developer unless I write to support, that the log is in the iPhone backup and in any CSV I share, how long data is kept, and how to delete it: Delete Log, or removing the app and its backup. App Store Connect has the same link.
+
+R134. As a lifter with a problem, I want to reach the developer, so that I can get help. Done when: Settings has a "Support" row above Licenses that opens a live page outside the app with a working contact address, and the App Store Support URL is the same page.
+
+R135. As the developer, I want the privacy manifest to match the app, so that Apple accepts the upload. Done when: the app target contains `PrivacyInfo.xcprivacy` with no tracking, no collected data, and `UserDefaults` with reason CA92.1. Any other listed API is declared before it is used.
+
 ### Every screen
 
-R107. As a lifter, I want my data to stay on my iPhone, so that I need no account. Done when: the app makes no network requests of its own, has no sign-in, and works in airplane mode. The log is part of the iPhone backup.
+R107. As a lifter, I want my data to stay on my iPhone, so that I need no account. Done when: the app makes no network requests of its own, has no sign-in, and works in airplane mode. The log is part of the iPhone backup. iCloud sync is explicitly off for the saved log.
 
 R108. As a lifter, I want a saved log to survive anything, so that I can rely on it. Done when: a log made from the card, right before the app is force-quit or the iPhone restarts, is there afterwards, and one that couldn't be stored is never shown as saved.
 
@@ -270,7 +278,7 @@ R111. As someone in a bright gym, I want readable colors in light and dark, so t
 
 R112. As a lifter in a hurry, I want targets I can hit, so that I don't mistap. Done when: every control's tap area is at least 44 × 44 pt. The year isn't made of small targets: a half-year is one.
 
-R113. As someone with any iPhone, I want screens that fit, so that nothing is hidden. Done when: every screen works on the smallest and largest supported iPhone and on iPhone Duo, open and closed, without fixed widths.
+R113. As someone with any iPhone, I want screens that fit, so that nothing is hidden. Done when: every screen works on the smallest and largest supported iPhone and on iPhone Duo, open and closed, without fixed widths. The iPhone app also opens on an iPad, and logging by hand works there.
 
 R114. As a lifter, I want an icon I recognise, so that I find the app. Done when: it is a white brick laid on a wall on brick red, as in the design.
 
@@ -370,14 +378,14 @@ Defaults chosen in this spec, where the decisions and design were silent:
 | Answers are counted from the log | R128 |
 | Works without Apple Intelligence | R89, R129 |
 | Follows Apple's design guidelines | R29, R43, R44, R47, R100, R109 to R113, R131 |
-| The feature list is closed | Out of Scope. The Licenses row is a legal duty, not a feature |
+| The feature list is closed | Out of Scope. Licenses, Privacy Policy, Support and the privacy manifest (R106, R133 to R135) are legal duties, not features |
 
 ## Out of Scope
 
 - Everything the intent leaves out: Apple Watch, food, progress photos, Apple Health steps, the macro cycle, drop sets, long-term charts, streaks, CSV import, volume advice on merged days, "areas to work on", and one-sentence voice logging.
 - Effort, such as "2 reps left" (concern 5).
 - Moving a day to another week, or moving a later day.
-- iPad, and languages other than English.
+- An iPad layout, and languages other than English.
 
 ## Architecture impact
 
@@ -407,7 +415,7 @@ The owner accepted all nine proposals on 2026-12-26. What still has to be checke
 5. **Effort has no place in the design.** D20 calls it optional, but no screen or reply shows it. *Proposal:* leave it out of version 1. A spoken "2 left" is then a number left over, and Siri asks again.
 6. **Without Siri, two promises wait.** Logging in my own words and asking about training exist only by voice. *Proposal:* accept it. Version 1 is usable at the gym without them, and Dashboard and Exercise show the same facts.
 7. **When the 4-week trial starts.** D26 runs it on the build that ships. *Proposal:* use the app from the first card ticket, but count the 4 weeks from the build that has everything version 1 will ship with. If the gym test drops Siri from version 1, that is the build without it. The share of planned days comes from the Dashboard and Calendar, because the CSV file holds only logs and so can't show missed days.
-8. **The name isn't cleared.** The trademark check must come before the first upload, because the bundle ID can't change after that. *Proposal:* do it before release. It blocks no ticket.
+8. **The name isn't cleared.** The trademark check must come before the first upload, because the bundle ID can't change after that. *Proposal:* do it before the first upload, TestFlight included. It blocks no ticket.
 9. **Two approved texts mention voice before it exists.** The first launch text is handled by R46 and R132. The other is in the mockup, where Settings explains the main unit as "Used when you don’t say a unit." *Proposal:* "Used for exercises you haven’t logged before. Set from your iPhone’s region. Weights already logged keep their unit."
 10. **No screen for a log that can't be opened.** Added with the architecture, after the owner accepted the nine above, so not decided yet. The app must say so and never start an empty log in its place, but there is no screen or text for it. *Proposal:* one full screen with the reason and what to do next. Design it before release. It blocks no early ticket.
 
