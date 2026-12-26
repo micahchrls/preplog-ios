@@ -14,9 +14,15 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
     var repsFrom = ""
     /// Empty for fixed reps.
     var repsTo = ""
-    var startingWeight = ""
+    var startingWeight = "" {
+        // The pasted word "bodyweight" no longer counts once something else is entered.
+        didSet { if startingWeight != oldValue { saysBodyweight = false } }
+    }
     var unit: WeightUnit
     private var saysBodyweight = false
+    /// The kind the form opened with, and the one it filled in last. A field that differs was picked by the lifter.
+    private let firstKind: DraftKind
+    private var filledIn: DraftKind
 
     /// Sets and reps start empty, because the app never fills in numbers it doesn't know.
     init?(fixing line: UnreadLine, kind: DraftKind, mainUnit: WeightUnit) {
@@ -27,6 +33,8 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         name = line.name
         weightType = kind.weightType
         mainMuscle = kind.mainMuscle
+        firstKind = kind
+        filledIn = kind
         unit = mainUnit
     }
 
@@ -37,6 +45,8 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         name = line.name
         weightType = kind.weightType
         mainMuscle = kind.mainMuscle
+        firstKind = kind
+        filledIn = kind
         sets = String(line.sets)
         repsFrom = String(line.repsFrom)
         repsTo = String(line.repsTo)
@@ -61,10 +71,29 @@ nonisolated struct LineCorrection: Identifiable, Hashable {
         return startingWeightProblem(line(name: name, sets: 1, repsFrom: 1, repsTo: 1), as: weightType)
     }
 
-    /// One tap on + or − for sets or reps. From an empty field it starts at 1.
+    /// What is wrong with the sets and reps. Nil while they are only incomplete.
+    var planProblem: String? {
+        if let sets = Int(sets), sets > RoutineReader.mostSets { return "More than \(RoutineReader.mostSets) sets." }
+        if let from = count(repsFrom), let to = count(repsTo), to < from {
+            return "“Reps, to” is below “Reps, from”."
+        }
+        return nil
+    }
+
+    /// An exercise that already exists keeps its own weight type and muscle, unless the lifter picks another here.
+    mutating func nameChanged(existing: DraftKind?) {
+        let kind = existing ?? firstKind
+        if weightType == filledIn.weightType { weightType = kind.weightType }
+        if mainMuscle == filledIn.mainMuscle { mainMuscle = kind.mainMuscle }
+        filledIn = kind
+    }
+
+    /// One tap on + or − for sets or reps. An empty field starts at 1, and "Reps, to" at "Reps, from".
     mutating func step(_ field: WritableKeyPath<LineCorrection, String>, by step: Int) {
         let most = field == \.sets ? RoutineReader.mostSets : 999
-        self[keyPath: field] = String(min(max((count(self[keyPath: field]) ?? 0) + step, 1), most))
+        let lowest = field == \.repsTo ? count(repsFrom) ?? 1 : 1
+        let now = count(self[keyPath: field]) ?? (field == \.repsTo ? count(repsFrom) ?? 0 : 0)
+        self[keyPath: field] = String(min(max(now + step, lowest), most))
     }
 
     mutating func stepWeight(by step: Int, locale: Locale = .current) {

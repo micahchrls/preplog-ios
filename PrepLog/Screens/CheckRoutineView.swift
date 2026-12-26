@@ -39,6 +39,8 @@ struct CheckRoutineView: View {
                         ) {
                             correction = LineCorrection(
                                 correcting: line, kind: draft.kind(of: line.name), mainUnit: mainUnit)
+                        } leaveOut: {
+                            withAnimation { draft.leaveOut(line.id) }
                         }
                     }
                 } header: {
@@ -58,7 +60,7 @@ struct CheckRoutineView: View {
             }
         }
         .navigationDestination(item: $correction) { correction in
-            LineCorrectionView(correction: correction) { corrected, line in
+            LineCorrectionView(correction: correction, existingKind: draft.existingKind) { corrected, line in
                 draft.setWeightType(corrected.weightType, for: line.name)
                 if let muscle = corrected.mainMuscle { draft.setMainMuscle(muscle, for: line.name) }
                 draft.put(line)
@@ -177,6 +179,7 @@ private struct CheckRow: View {
     @Binding var weightType: WeightType
     @Binding var mainMuscle: MainMuscle?
     let correct: () -> Void
+    let leaveOut: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -196,6 +199,7 @@ private struct CheckRow: View {
                 Label(problem, systemImage: "exclamationmark.triangle")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.warningText)
+                RowButton(title: "Leave Out", line: line.name, action: leaveOut)
             }
             SideBySide {
                 typePicker

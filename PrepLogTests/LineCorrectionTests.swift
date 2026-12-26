@@ -58,6 +58,55 @@ import Testing
         #expect(form.line != nil)
     }
 
+    /// Done writes the form's kind over the exercise's own, on every day.
+    @Test func aNameThatAlreadyExistsBringsItsOwnKind() throws {
+        let pullUp = DraftKind(weightType: .bodyweight, mainMuscle: .abs)
+        var form = try fixing()
+        form.nameChanged(existing: pullUp)
+        #expect((form.weightType, form.mainMuscle) == (.bodyweight, .abs))
+        form.nameChanged(existing: nil)
+        #expect((form.weightType, form.mainMuscle) == (.barbellOrMachine, .back), "typing on goes back")
+
+        form.weightType = .dumbbell
+        form.nameChanged(existing: pullUp)
+        #expect((form.weightType, form.mainMuscle) == (.dumbbell, .abs), "what the lifter picked stays")
+    }
+
+    @Test func aRangeStartsFromTheLowestReps() throws {
+        var form = try fixing()
+        form.repsFrom = "8"
+        form.step(\.repsTo, by: 1)
+        #expect(form.repsTo == "9")
+        form.step(\.repsTo, by: -1)
+        form.step(\.repsTo, by: -1)
+        #expect(form.repsTo == "8")
+    }
+
+    @Test func saysWhyThePlanIsNotRight() throws {
+        var form = try fixing()
+        #expect(form.planProblem == nil, "an empty form isn't wrong yet")
+        (form.sets, form.repsFrom, form.repsTo) = ("3", "10", "8")
+        #expect(form.planProblem == "“Reps, to” is below “Reps, from”.")
+        form.repsTo = ""
+        #expect(form.planProblem == nil)
+        form.sets = "21"
+        #expect(form.planProblem == "More than 20 sets.")
+    }
+
+    /// 0 is an empty bar once the lifter types it. Only the pasted word "bodyweight" was something else.
+    @Test func aTypedZeroIsAnEmptyBar() {
+        let line = ReadLine(
+            id: 1, weekday: .monday, name: "Squat", sets: 3, repsFrom: 8, repsTo: 8,
+            startingWeight: Weight(hundredths: 0, unit: .kg), saysBodyweight: true)
+        let kind = DraftKind(weightType: .barbellOrMachine, mainMuscle: .quads)
+        var form = LineCorrection(correcting: line, kind: kind, mainUnit: .kg)
+        #expect(form.weightProblem == "Only bodyweight exercises can start at “bodyweight”.")
+        form.startingWeight = ""
+        form.startingWeight = "0"
+        #expect(form.weightProblem == nil)
+        #expect(form.line?.startingWeight == Weight(hundredths: 0, unit: .kg))
+    }
+
     @Test func opensAReadLineAsItIs() {
         let line = ReadLine(
             id: 1, weekday: .monday, name: "Pull-up", sets: 3, repsFrom: 8, repsTo: 12,

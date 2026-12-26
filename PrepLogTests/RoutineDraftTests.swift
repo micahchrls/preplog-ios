@@ -44,6 +44,24 @@ import Testing
         #expect(draft.settled?.first?.exercises.first?.mainMuscle == .abs)
     }
 
+    /// After Fix Line it isn't an unread line any more, but it still has to go somewhere.
+    @Test func aLineWithAProblemCanBeLeftOut() throws {
+        var draft = draft("Monday\nBench press 3x5\nBench press 3x10")
+        let twice = try #require(draft.unread.only)
+        draft.put(ReadLine(id: twice.id, weekday: .monday, name: "Bench press", sets: 3, repsFrom: 10, repsTo: 10))
+        #expect(draft.settled == nil)
+        draft.leaveOut(twice.id)
+        #expect(draft.settled?.first?.exercises.map(\.repsFrom) == [5])
+    }
+
+    @Test func onlyExercisesThatAreAlreadyThereHaveAKind() {
+        let saved = KnownExercise(name: "Dip", weightType: .bodyweight, mainMuscle: .triceps)
+        let draft = draft("Monday\nPull-up 3x5", known: [saved])
+        #expect(draft.existingKind(of: "pull-up") == DraftKind(weightType: .bodyweight, mainMuscle: .back))
+        #expect(draft.existingKind(of: "DIP") == DraftKind(weightType: .bodyweight, mainMuscle: .triceps))
+        #expect(draft.existingKind(of: "Squat") == nil)
+    }
+
     @Test func aChoiceCountsOnEveryDay() throws {
         var draft = draft("Monday\nMachine row 3x8\nThursday\nmachine row 3x10")
         draft.setWeightType(.dumbbell, for: "Machine row")

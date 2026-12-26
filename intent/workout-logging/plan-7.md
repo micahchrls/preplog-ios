@@ -114,6 +114,9 @@ Format: `name sets x reps[-reps] [weight [unit]]`
 | Same exercise twice in a day | Both kept | The second is unread: "Already in this day." A log couldn't tell which one it fills |
 | `Friday: Cardio` with nothing below | Dropped silently | Unread: "No exercises under this day." |
 | `Squat 100x5` | 100 sets | Unread: "More than 20 sets." |
+| `Mon/Thu: Upper` | Thursday is lost | Unread: "Only Monday was read. Give each day its own lines." |
+| `Bench press 80 kg 3x10` | 80 kg becomes part of the name | Unread: "Couldn’t read “80 kg”." |
+| `Bench press 3x10 - 60` | 10 to 60 reps | Unread: "Couldn’t read “- 60”.", as is any spaced range that more than doubles |
 
 Bullets, "1.", Windows line ends, odd spaces and every kind of dash and × from Notes are accepted. No unit means the main unit.
 
@@ -166,6 +169,7 @@ docs/adr/0005-guard-the-log-against-silent-changes.md, docs/architecture.md
 - `ContrastTests` calculates contrast from the colors. Apple's audit measures it from the screen, where iOS blurs text under its bars.
 - Titles on Today and Routine are rows in the list, because iOS cuts a long title off at the largest text sizes.
 - `KeepsTopBar` keeps Save and Done in sight on a closed iPhone Duo, which slides the top bar away while scrolling.
+- `/code-review` found 10 bugs, all fixed with a test. The last three rows of the reading rules come from it. A line with a problem can also be left out, and Fix Line says why Done is off.
 - Fix Line has a kg/lb choice, and an empty "Reps, to" means fixed reps.
 
 ## Review focus

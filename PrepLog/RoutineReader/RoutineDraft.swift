@@ -53,6 +53,13 @@ struct RoutineDraft {
         return DraftKind(weightType: suggestion.weightType, mainMuscle: suggestion.mainMuscle)
     }
 
+    /// The kind of an exercise that is already in the log or in this routine, and nil for any other name.
+    func existingKind(of name: String) -> DraftKind? {
+        let key = name.exerciseKey
+        guard known[key] != nil || lines.contains(where: { $0.name.exerciseKey == key }) else { return nil }
+        return kind(of: name)
+    }
+
     mutating func setWeightType(_ type: WeightType, for name: String) {
         var kind = kind(of: name)
         kind.weightType = type
@@ -67,6 +74,7 @@ struct RoutineDraft {
 
     mutating func leaveOut(_ id: Int) {
         unread.removeAll { $0.id == id }
+        lines.removeAll { $0.id == id }
     }
 
     /// Adds a fixed line, or replaces a corrected one, at its own place in the text.

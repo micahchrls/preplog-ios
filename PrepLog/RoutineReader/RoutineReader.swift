@@ -64,8 +64,12 @@ enum RoutineReader {
                     continue
                 }
                 weekday = heading.weekday
-                if heading.hasExercise {
-                    result.unread.append(unread("Put the day on its own line.", canFix: false))
+                if heading.hasExercise || heading.hasSecondDay {
+                    let reason =
+                        heading.hasSecondDay
+                        ? "Only \(heading.weekday.name) was read. Give each day its own lines."
+                        : "Put the day on its own line."
+                    result.unread.append(unread(reason, canFix: false))
                     result.titles[heading.weekday] = result.titles[heading.weekday] ?? heading.weekday.name
                 } else if result.titles[heading.weekday] != nil {
                     result.unread.append(unread("\(heading.weekday.name) is already above.", canFix: false))
@@ -110,31 +114,40 @@ enum RoutineReader {
 
     // MARK: One line
 
-    /// One kind of space, dash and times sign, and no bullet or number in front.
+    /// One kind of space, dash and times sign, and no bullet, number or checkbox in front.
     private static func simplified(_ line: String) -> String {
         line.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             .replacing(/[–—−‐‑]/, with: "-")
             .replacing(/[×X]/, with: "x")
             .replacing(/^(?:[-•*·◦]|\d{1,2}[.)])\s/, with: "")
+            .replacing(/^(?:\[[ x]?\]|[☐☑✓✔]) ?/, with: "")
     }
 
     private struct Heading {
         let weekday: Weekday
         let title: String
         let isRest: Bool
+        let hasSecondDay: Bool
         let hasExercise: Bool
     }
 
     private static func heading(_ line: String) -> Heading? {
-        let pattern =
-            /(mon|tue|wed|thu|fri|sat|sun)(?:day|s|sday|nesday|rs|r|rsday|urday)?\b *[:,\-]? *(.*)/.ignoresCase()
-        guard let match = line.wholeMatch(of: pattern),
+        guard let (weekday, rest) = day(atStartOf: line) else { return nil }
+        let title = rest.replacing(/^ *[:,\-]? */, with: "")
+        let afterJoin = rest.replacing(/^ *(?:[\/&+,\-]|and\b)? */.ignoresCase(), with: "")
+        return Heading(
+            weekday: weekday, title: title.isEmpty ? weekday.name : title,
+            isRest: title.wholeMatch(of: /\(?rest(?: ?day)?\)?[.!]?/.ignoresCase()) != nil,
+            hasSecondDay: day(atStartOf: afterJoin) != nil, hasExercise: title.contains(/\d ?x ?\d/))
+    }
+
+    /// "Monday", "Mon", "Tues" and so on, with whatever comes after it.
+    private static func day(atStartOf text: String) -> (weekday: Weekday, rest: String)? {
+        let pattern = /(mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs?|ur)?(?:day)?\b(.*)/.ignoresCase()
+        guard let match = text.wholeMatch(of: pattern),
             let weekday = Weekday.allCases.first(where: { $0.name.lowercased().hasPrefix(match.1.lowercased()) })
         else { return nil }
-        let rest = String(match.2)
-        return Heading(
-            weekday: weekday, title: rest.isEmpty ? weekday.name : rest,
-            isRest: rest.contains(/^rest\b/.ignoresCase()), hasExercise: rest.contains(/\d ?x ?\d/))
+        return (weekday, String(match.2))
     }
 
     private struct Found {
@@ -157,22 +170,39 @@ enum RoutineReader {
 
     private static func exercise(_ line: String, mainUnit: WeightUnit) -> Result<Found, Problem> {
         // A dash between two numbers is a range, unless only its left side has a space: "3x8 -20 kg" is assistance.
-        let pattern = /(.*?)[ ,:\-]*(\d+) ?x ?(\d+)(?:(?:- ?| - )(\d+))?(.*)/
+        let pattern = /(.*?)[ ,:\-]*(\d+) ?x ?(\d+)(?:(- ?| - )(\d+))?(.*)/
 
         guard let match = line.wholeMatch(of: pattern) else { return .failure(Problem(reason: noSets)) }
-        let name = String(match.1)
+        var name = String(match.1)
         guard !name.isEmpty else { return .failure(Problem(reason: "No exercise name found.")) }
-        guard let sets = Int(match.2), let repsFrom = Int(match.3), let repsTo = Int(match.4 ?? match.3),
+        if let weight = weightInName(name) {
+            name.removeSubrange(weight.range)
+            name = name.trimmingCharacters(in: .whitespaces)
+            return .failure(Problem(reason: "Couldn’t read “\(weight.text)”.", name: name.isEmpty ? nil : name))
+        }
+        guard let sets = Int(match.2), let repsFrom = Int(match.3), let repsTo = Int(match.5 ?? match.3),
             sets > 0, repsFrom > 0, repsTo >= repsFrom
         else { return .failure(Problem(reason: noSets, name: name)) }
         guard sets <= mostSets else { return .failure(Problem(reason: "More than \(mostSets) sets.", name: name)) }
 
-        switch weight(String(match.5), mainUnit: mainUnit) {
+        // "3x8 - 12" is a range, but "3x10 - 60" is more likely a weight.
+        if match.4 == " - " && repsTo > 2 * repsFrom {
+            return .failure(Problem(reason: "Couldn’t read “- \(repsTo)\(match.6)”.", name: name))
+        }
+
+        switch weight(String(match.6), mainUnit: mainUnit) {
         case .failure(let problem):
             return .failure(Problem(reason: problem.reason, name: name))
         case .success(let weight):
             return .success(Found(name: name, sets: sets, repsFrom: repsFrom, repsTo: repsTo, weight: weight))
         }
+    }
+
+    /// "80 kg" in "Bench press 80 kg 3x10", which would otherwise become part of the name.
+    private static func weightInName(_ name: String) -> (range: Range<String.Index>, text: Substring)? {
+        let pattern =
+            /[ ,:\-]*(?:\bat |@ ?)?\b(\d+(?:[.,]\d+)?(?: ?(?:kgs?|kilos?|lbs?|pounds?)\b|$))/.ignoresCase()
+        return name.firstMatch(of: pattern).map { ($0.range, $0.1) }
     }
 
     /// Everything after the reps: nothing, "bodyweight", or a weight with or without a unit.

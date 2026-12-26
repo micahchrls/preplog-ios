@@ -3,6 +3,7 @@ import SwiftUI
 /// Fix Line for a line that couldn't be read, or Exercise for one that was read wrong.
 struct LineCorrectionView: View {
     @State var correction: LineCorrection
+    let existingKind: (String) -> DraftKind?
     let done: (LineCorrection, ReadLine) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -53,7 +54,11 @@ struct LineCorrectionView: View {
             } header: {
                 DayHeader("Plan")
             } footer: {
-                Text("Leave “Reps, to” empty for fixed reps.").foregroundStyle(.secondaryText)
+                if let problem = correction.planProblem {
+                    Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.warningText)
+                } else {
+                    Text("Leave “Reps, to” empty for fixed reps.").foregroundStyle(.secondaryText)
+                }
             }
             Section {
                 row(correction.weightType == .dumbbell ? "\(correction.unit.rawValue) each" : correction.unit.rawValue)
@@ -78,6 +83,7 @@ struct LineCorrectionView: View {
                 }
             }
         }
+        .onChange(of: correction.name) { correction.nameChanged(existing: existingKind(correction.name)) }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(correction.pasted == nil ? "Exercise" : "Fix Line")
         .navigationBarTitleDisplayMode(.inline)

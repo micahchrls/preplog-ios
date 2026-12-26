@@ -70,6 +70,9 @@ import Testing
         ("Squat\t3x5", "Squat 3 5-5"),
         ("21s curl 3x7", "21s curl 3 7-7"),
         ("Back-off squat 3x5", "Back-off squat 3 5-5"),
+        ("- [ ] Squat 3x5", "Squat 3 5-5"),
+        ("[x] Squat 3x5", "Squat 3 5-5"),
+        ("☐ Squat 3x5", "Squat 3 5-5"),
     ])
     func readsTheUsualWaysToWriteALine(line: String, expected: String) {
         let result = readLine(line)
@@ -89,6 +92,11 @@ import Testing
         ("Bench press 3x10 80.125 kg", "Couldn’t read “80.125 kg”."),
         ("Pull-up 3x8 -20", "Couldn’t read “-20”."),
         ("Bench press 3x5x100", "Couldn’t read “x100”."),
+        ("Bench press 80 kg 3x10", "Couldn’t read “80 kg”."),
+        ("Bench press @ 82.5kg, 3x10", "Couldn’t read “82.5kg”."),
+        ("Bench press 80 3x10", "Couldn’t read “80”."),
+        ("Bench press 3x10 - 60", "Couldn’t read “- 60”."),
+        ("Bench press 3x10 - 60 kg", "Couldn’t read “- 60 kg”."),
         ("Squat 100x5", "More than 20 sets."),
         ("Squat 0x5", "No sets and reps found."),
         ("Squat 3x0", "No sets and reps found."),
@@ -121,6 +129,24 @@ import Testing
         #expect(result.titles == [.monday: "Monday"])
     }
 
+    @Test func aWeightBeforeTheSetsIsNotPartOfTheName() {
+        #expect(readLine("Bench press @ 80 kg 3x10").unread.map(\.name) == ["Bench press"])
+    }
+
+    /// Otherwise the second day would become a rest day without a word.
+    @Test(arguments: [
+        "Mon/Thu: Upper", "Monday & Thursday", "Mon, Thu: Upper", "Mon - Thu", "Monday and Thursday: Upper",
+        "Mon + Thu Upper",
+    ])
+    func twoDaysInOneHeadingAreListed(heading: String) throws {
+        let result = read("\(heading)\nBench press 3x10")
+        let unread = try #require(result.unread.only)
+        #expect((unread.text, unread.canFix) == (heading, false))
+        #expect(unread.reason == "Only Monday was read. Give each day its own lines.")
+        #expect(result.lines.map(\.weekday) == [.monday])
+        #expect(result.titles == [.monday: "Monday"])
+    }
+
     @Test func aDayThatAppearsTwiceKeepsBothParts() throws {
         let result = read("Monday: Legs\nSquat 3x5\nTuesday: Arms\nCurl 3x10\nMonday: More legs\nLeg press 3x10")
         #expect(result.lines.filter { $0.weekday == .monday }.map(\.name) == ["Squat", "Leg press"])
@@ -148,6 +174,12 @@ import Testing
         let result = read("Monday: Legs\nSquat 3x5\nTuesday: rest\nWednesday - Rest day\nThursday\nCurl 3x10")
         #expect(result.unread.isEmpty)
         #expect(result.titles == [.monday: "Legs", .thursday: "Thursday"])
+    }
+
+    @Test func aTitleThatStartsWithRestIsNotARestDay() {
+        let result = read("Monday: Rest-pause chest\nBench press 3x10")
+        #expect(result.titles == [.monday: "Rest-pause chest"])
+        #expect(result.unread.isEmpty)
     }
 
     @Test(arguments: ["Mon: Legs", "mon Legs", "MONDAY - Legs", "Monday – Legs", "Monday, Legs", "- Monday: Legs"])

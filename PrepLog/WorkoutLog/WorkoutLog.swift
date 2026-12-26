@@ -83,8 +83,9 @@ enum LogError: Error {
 
     private func write(_ days: [RoutineDay], startingOn day: Day, in context: ModelContext) throws {
         let number = day.number
-        let sameDay = FetchDescriptor<RoutineVersion>(predicate: #Predicate { $0.startsOn == number })
-        for version in try context.fetch(sameDay) { context.delete(version) }
+        // Later ones too: after a flight or a corrected date, one can start "tomorrow" and would win from then on.
+        let replaced = FetchDescriptor<RoutineVersion>(predicate: #Predicate { $0.startsOn >= number })
+        for version in try context.fetch(replaced) { context.delete(version) }
 
         var known = Dictionary(
             try context.fetch(FetchDescriptor<Exercise>()).map { ($0.name.exerciseKey, $0) },

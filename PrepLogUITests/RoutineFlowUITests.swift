@@ -61,11 +61,7 @@ final class RoutineFlowUITests: XCTestCase {
         XCTAssertFalse(save.isEnabled)
 
         app.buttons["Add Sets and Reps, Row, three sets of ten"].tap()
-        let name = app.textFields["Name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
-        // At the end of the text, so that delete has something to delete.
-        name.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.8)).tap()
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40) + "Seated row")
+        rename(to: "Seated row", in: app)
         app.textFields["Sets"].tap()
         app.textFields["Sets"].typeText("3")
         app.textFields["Reps, from"].tap()
@@ -95,6 +91,40 @@ final class RoutineFlowUITests: XCTestCase {
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["Pull-up, 3 sets of 8, no weight yet, 0 of 3 sets"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["Seated row, 3 sets of 10, no weight yet, 0 of 3 sets"].exists)
+    }
+
+    /// Renaming a line to an exercise that is already there must not change that exercise.
+    @MainActor
+    func testFixingALineIntoAnExerciseThatIsAlreadyThere() throws {
+        let app = launch()
+        enter("Monday: Back\nPull-up 3x8\nAssisted, three sets of ten", in: app)
+        app.buttons["Next"].tap()
+        XCTAssertTrue(app.buttons["Add Sets and Reps, Assisted, three sets of ten"].waitForExistence(timeout: 5))
+        app.buttons["Add Sets and Reps, Assisted, three sets of ten"].tap()
+        let type = app.buttons["Weight type"]
+        XCTAssertTrue(type.waitForExistence(timeout: 5))
+        XCTAssertEqual(type.value as? String, "Barbell/machine")
+        rename(to: "Pull-up", in: app)
+        XCTAssertEqual(type.value as? String, "Bodyweight")
+
+        app.textFields["Sets"].tap()
+        app.textFields["Sets"].typeText("3")
+        app.textFields["Reps, from"].tap()
+        app.textFields["Reps, from"].typeText("10")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["Already in this day."].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Save"].isEnabled)
+        app.buttons["Leave Out, Pull-up"].tap()
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+    }
+
+    @MainActor
+    private func rename(to name: String, in app: XCUIApplication) {
+        let field = app.textFields["Name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        // At the end of the text, so that delete has something to delete.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.8)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40) + name)
     }
 
     @MainActor

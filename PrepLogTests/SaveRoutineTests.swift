@@ -78,6 +78,20 @@ import Testing
         #expect(try count(Exercise.self) == 3, "exercises are never deleted")
     }
 
+    /// The date can go back: a flight over the date line, or a wrong date that was put right.
+    @Test func aRoutineSavedOnAnEarlierDayReplacesALaterOne() throws {
+        let log = try openLog()
+        clock.set(day: 15)
+        try log.saveRoutine(week)
+        clock.set(day: 14)
+        try log.saveRoutine([RoutineDay(weekday: .thursday, title: "Arms", exercises: [squat])])
+        for reader in [log, try openLog()] {
+            #expect(reader.routine?.days.map(\.title) == ["Arms"])
+            #expect(reader.plan(on: Day(number: 20_270_121))?.title == "Arms")
+        }
+        #expect(try count(RoutineVersion.self) == 1)
+    }
+
     /// R11: a new routine never rewrites a day that has passed.
     @Test func aNewRoutineLeavesEarlierDaysAlone() throws {
         let log = try openLog()
