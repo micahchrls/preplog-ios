@@ -146,15 +146,26 @@ PrepLog/ContentView.swift                deleted, replaced by RootView
 PrepLog/AppSettings.swift                main unit, kept from the first launch
 PrepLog/LaunchOptions.swift              DEBUG only: test store, fixed date, failing saves
 PrepLog/WorkoutLog/  Day, Weight, ExerciseKind, Routine, LogSchema, LogStore, WorkoutLog
-PrepLog/RoutineReader/  RoutineReader, RoutineDraft, ExerciseSuggestion
+PrepLog/RoutineReader/  RoutineReader, RoutineDraft, ExerciseSuggestion, LineCorrection
 PrepLog/Screens/  RootView, CannotOpenLogView, TodayView, RoutineView,
-                  PasteRoutineView, CheckRoutineView, PlannedExerciseForm, BrickMarks, StepperField
-PrepLog/Assets.xcassets/                 AccentColor, ButtonFill, SoftBackground, SecondaryText, Warning(Text|Background)
+                  PasteRoutineView, CheckRoutineView, LineCorrectionView, MessageView,
+                  BrickMarks, ChoiceMenu, SideBySide, StepperField, PlannedText
+PrepLog/Assets.xcassets/                 AccentColor, ButtonFill, SecondaryText, Warning(Text|Background)
 PrepLogTests/  WeightTests, DayTests, LogStoreTests, SaveRoutineTests,
-               ExerciseSuggestionTests, RoutineReaderTests, RoutineDraftTests
+               ExerciseSuggestionTests, RoutineReaderTests, RoutineDraftTests,
+               LineCorrectionTests, ContrastTests
 PrepLogUITests/RoutineFlowUITests.swift
 docs/adr/0005-guard-the-log-against-silent-changes.md, docs/architecture.md
 ```
+
+**Changed while building:**
+
+- Tasks 6 and 7 are one commit, because Today and Routine open the Paste Routine sheet.
+- `LineCorrection` holds Fix Line's rules apart from its screen, so they can be tested without one.
+- `ChoiceMenu` replaces SwiftUI's menu picker, which draws over the line above it at the largest text sizes.
+- `ContrastTests` calculates contrast from the colors. Apple's audit measures it from the screen, where iOS blurs text under its bars.
+- Titles on Today and Routine are rows in the list, because iOS cuts a long title off at the largest text sizes.
+- Fix Line has a kg/lb choice, and an empty "Reps, to" means fixed reps.
 
 ## Review focus
 

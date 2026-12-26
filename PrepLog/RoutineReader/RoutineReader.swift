@@ -38,6 +38,10 @@ nonisolated struct ReadRoutine: Hashable {
 /// Every part of a line has to be understood, or the whole line is listed as unread. Nothing is dropped or guessed,
 /// because a misread line would become the plan. Saves nothing.
 enum RoutineReader {
+    /// More is nearly always a weight written first, like "100x5".
+    nonisolated static let mostSets = 20
+    static let noSets = "No sets and reps found."
+
     static func read(_ text: String, mainUnit: WeightUnit) -> ReadRoutine {
         var result = ReadRoutine()
         var weekday: Weekday?
@@ -154,14 +158,14 @@ enum RoutineReader {
     private static func exercise(_ line: String, mainUnit: WeightUnit) -> Result<Found, Problem> {
         // A dash between two numbers is a range, unless only its left side has a space: "3x8 -20 kg" is assistance.
         let pattern = /(.*?)[ ,:\-]*(\d+) ?x ?(\d+)(?:(?:- ?| - )(\d+))?(.*)/
-        let noSets = "No sets and reps found."
+
         guard let match = line.wholeMatch(of: pattern) else { return .failure(Problem(reason: noSets)) }
         let name = String(match.1)
         guard !name.isEmpty else { return .failure(Problem(reason: "No exercise name found.")) }
         guard let sets = Int(match.2), let repsFrom = Int(match.3), let repsTo = Int(match.4 ?? match.3),
             sets > 0, repsFrom > 0, repsTo >= repsFrom
         else { return .failure(Problem(reason: noSets, name: name)) }
-        guard sets <= 20 else { return .failure(Problem(reason: "More than 20 sets.", name: name)) }
+        guard sets <= mostSets else { return .failure(Problem(reason: "More than \(mostSets) sets.", name: name)) }
 
         switch weight(String(match.5), mainUnit: mainUnit) {
         case .failure(let problem):

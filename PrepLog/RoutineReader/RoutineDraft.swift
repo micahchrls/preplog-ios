@@ -85,14 +85,7 @@ struct RoutineDraft {
             $0.id < line.id && $0.weekday == line.weekday && $0.name.exerciseKey == line.name.exerciseKey
         }
         if isTwice { return "Already in this day." }
-        let type = kind(of: line.name).weightType
-        guard let weight = line.startingWeight else { return nil }
-        if line.saysBodyweight && weight.hundredths == 0 && type != .bodyweight {
-            return "Only bodyweight exercises can start at “bodyweight”."
-        }
-        if weight.isAllowed(for: type) { return nil }
-        return weight.hundredths < 0
-            ? "Only bodyweight exercises can start below 0." : "A dumbbell’s weight must be above 0."
+        return startingWeightProblem(line, as: kind(of: line.name).weightType)
     }
 
     /// The routine to save, or nil while anything is still open. Save is on exactly when this isn't nil.
@@ -114,4 +107,15 @@ struct RoutineDraft {
         }
         return result
     }
+}
+
+/// Why a line's starting weight can't belong to an exercise of this type.
+nonisolated func startingWeightProblem(_ line: ReadLine, as type: WeightType) -> String? {
+    guard let weight = line.startingWeight else { return nil }
+    if line.saysBodyweight && weight.hundredths == 0 && type != .bodyweight {
+        return "Only bodyweight exercises can start at “bodyweight”."
+    }
+    if weight.isAllowed(for: type) { return nil }
+    return weight.hundredths < 0
+        ? "Only bodyweight exercises can start below 0." : "A dumbbell’s weight must be above 0."
 }

@@ -38,6 +38,12 @@ nonisolated extension Weight {
         }
     }
 
+    /// How much one tap on + or − changes, in hundredths (R60).
+    static func step(for type: WeightType, unit: WeightUnit) -> Int {
+        if unit == .lb { return 500 }
+        return type == .dumbbell ? 200 : 250
+    }
+
     /// "80 kg", "30 kg each", "bodyweight", "+5 kg" or "−20 kg".
     func text(as type: WeightType, locale: Locale = .current) -> String {
         let amount = "\(number(locale: locale)) \(unit.rawValue)"
@@ -53,6 +59,9 @@ nonisolated extension Weight {
         let value = Decimal(abs(hundredths)) / 100
         return value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)).locale(locale))
     }
+
+    /// The number as it is typed: "82.5" or "−20".
+    func typed(locale: Locale = .current) -> String { sign(plus: "") + number(locale: locale) }
 
     private func sign(plus: String) -> String { hundredths < 0 ? "−" : plus }
 }
