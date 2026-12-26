@@ -218,6 +218,37 @@ import Testing
         #expect(pullUp.sets?.first?.weight == kg(-500))
     }
 
+    /// Half a number isn't 0: "82," and a tap on + would otherwise give 2,5 in every set.
+    @Test(arguments: ["82,", "82.555", "x"])
+    func aStepLeavesAWeightItCannotReadAlone(text: String) {
+        var draft = draft()
+        let first = draft.rows[0].id
+        draft.setWeight(text, of: first)
+        draft.stepWeight(of: first, by: 1)
+        #expect(weights(draft) == [text, text, text])
+    }
+
+    @Test func aStepOnRepsLeavesTextItCannotReadAlone() {
+        var draft = draft()
+        let first = draft.rows[0].id
+        for (text, after) in [("8x", "8x"), ("0", "1"), ("", "1"), ("1000", "999")] {
+            draft.setReps(text, of: first)
+            draft.stepReps(of: first, by: 1)
+            #expect(draft.rows[0].reps == after)
+        }
+    }
+
+    /// Some regions write other digits, and the form has to read what it filled in itself and what their keyboard types.
+    @Test(arguments: ["ar_EG", "fa_IR", "ne_NP", "en_US@numbers=arab"])
+    func readsTheDigitsOfTheRegion(region: String) throws {
+        let locale = Locale(identifier: region)
+        var draft = draft(start: kg(8250), locale: locale)
+        #expect(draft.sets?.map(\.weight) == [kg(8250), kg(8250), kg(8250)])
+        draft.stepWeight(of: draft.rows[0].id, by: 1)
+        draft.setReps(12.formatted(.number.locale(locale)), of: draft.rows[0].id)
+        #expect(draft.sets?.first == WorkoutSet(reps: 12, weight: kg(8500)))
+    }
+
     @Test func writesNumbersTheWayTheRegionDoes() {
         var draft = draft(start: kg(8250), locale: Locale(identifier: "nl_NL"))
         #expect(draft.rows[0].weight == "82,5")

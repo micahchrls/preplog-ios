@@ -181,6 +181,27 @@ import Testing
         #expect(try fetch(LoggedSet.self).isEmpty)
     }
 
+    /// Today still shows the exercise without its sets then, so entering them again would save them twice.
+    @Test func nothingMoreIsSavedOnceAReadBackFailed() throws {
+        _ = try logWithRoutine()
+        let log = try openLog { context in
+            try context.save()
+            for set in try context.fetch(FetchDescriptor<LoggedSet>()) { set.unitRaw = "stone" }
+            try context.save()
+        }
+        #expect {
+            try log.saveLog([set(10, 8000)], of: "Bench press", on: thursday)
+        } throws: { error in
+            if case LogError.unreadable = error { true } else { false }
+        }
+        #expect {
+            try log.saveLog([set(10, 8000)], of: "Bench press", on: thursday)
+        } throws: { error in
+            if case LogError.couldNotSave = error { true } else { false }
+        }
+        #expect(try fetch(Log.self).count == 1)
+    }
+
     /// R10 and R58. The form prevents all of these.
     @Test func refusesWhatMustNeverBeSaved() throws {
         let log = try logWithRoutine()

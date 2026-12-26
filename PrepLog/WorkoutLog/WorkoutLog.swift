@@ -28,6 +28,8 @@ enum LogError: Error {
     private var routines: [Routine] = []
     /// Days with their own copy of the plan, by date.
     private var begunDays: [Day: TrainingDay] = [:]
+    /// Something was written but couldn't be read back, so what the screens show is out of date.
+    @ObservationIgnored private var isOutOfDate = false
 
     @ObservationIgnored private let container: ModelContainer
     @ObservationIgnored private let clock: AppClock
@@ -126,6 +128,9 @@ enum LogError: Error {
 
     /// Everything one action writes goes into one save, and the screens then show what is really in the file.
     private func saveOnce(_ write: (ModelContext) throws -> Void, thenRead read: (ModelContext) throws -> Void) throws {
+        // The screens still ask for what was just saved, so it would be entered and saved twice. The message says to open
+        // the app again.
+        guard !isOutOfDate else { throw LogError.couldNotSave(LogError.unreadable) }
         let context = newContext()
         do {
             try write(context)
@@ -137,6 +142,7 @@ enum LogError: Error {
         do {
             try read(newContext())
         } catch {
+            isOutOfDate = true
             // Never the error itself, because the screen would then say that nothing was saved.
             throw LogError.unreadable
         }
@@ -198,6 +204,7 @@ enum LogError: Error {
             for (position, item) in day.exercises.enumerated() {
                 let exercise = known[item.name.exerciseKey] ?? newExercise(item, in: context)
                 known[item.name.exerciseKey] = exercise
+                if exercise.weightTypeRaw != item.weightType.rawValue { forgetStartingWeights(of: exercise) }
                 exercise.weightTypeRaw = item.weightType.rawValue
                 exercise.mainMuscleRaw = item.mainMuscle.rawValue
 
@@ -213,6 +220,15 @@ enum LogError: Error {
         let exercise = Exercise(name: name, weightType: item.weightType, mainMuscle: item.mainMuscle)
         context.insert(exercise)
         return exercise
+    }
+
+    /// They meant something else under the old weight type: 80 kg on a barbell isn't 80 kg added to a pull-up. Nobody
+    /// lifted them, because an exercise with logs keeps its weight type.
+    private func forgetStartingWeights(of exercise: Exercise) {
+        for planned in exercise.plannedAs {
+            planned.startingWeight = nil
+            planned.startingUnitRaw = nil
+        }
     }
 
     /// An exercise with logs keeps its weight type, because another one would change what those logs mean (R70).

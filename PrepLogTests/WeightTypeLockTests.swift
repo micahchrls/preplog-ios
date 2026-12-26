@@ -59,6 +59,27 @@ import Testing
         #expect(log.plan(on: thursday)?.title == "Chest", "the day with logs keeps its own plan")
     }
 
+    /// "80 kg" on a barbell isn't 80 kg added to a pull-up, so the Log form must not start with it (R57).
+    @Test func anotherWeightTypeForgetsTheOldStartingWeights() throws {
+        var dip = curl
+        dip.startingWeight = Weight(hundredths: 3000, unit: .kg)
+        let log = try openLog()
+        try log.saveRoutine(thursday("Chest", bench, dip))
+        try log.saveLog(sets, of: "Bench press", on: thursday)
+
+        dip.weightType = .bodyweight
+        dip.startingWeight = Weight(hundredths: -2000, unit: .kg)
+        try log.saveRoutine(thursday("Chest", bench, dip))
+
+        for reader in [log, try openLog()] {
+            #expect(reader.plan(on: thursday)?.exercises.map(\.startingWeight) == [bench.startingWeight, nil])
+            #expect(
+                reader.plan(on: nextThursday)?.exercises.map(\.startingWeight) == [
+                    bench.startingWeight, dip.startingWeight,
+                ])
+        }
+    }
+
     @Test func onlyAnExerciseWithLogsIsMarked() throws {
         for log in [try logWithBenchDone(), try openLog()] {
             #expect(log.exercises["bench press"]?.hasLogs == true)

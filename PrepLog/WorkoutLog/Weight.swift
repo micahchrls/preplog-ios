@@ -18,10 +18,10 @@ nonisolated struct Weight: Hashable {
 }
 
 nonisolated extension Weight {
-    /// Reads "82.5" or "82,5". Returns nil for anything it can't keep exactly, instead of rounding.
+    /// Reads "82.5" or "82,5", in the digits of any region. Returns nil for anything it can't keep exactly, instead of rounding.
     init?(_ text: String, unit: WeightUnit) {
         let pattern = /([+\-−])?(\d{1,5})(?:[.,](\d{1,2}))?/
-        guard let match = text.trimmingCharacters(in: .whitespaces).wholeMatch(of: pattern),
+        guard let match = text.latinDigits.trimmingCharacters(in: .whitespaces).wholeMatch(of: pattern),
             let whole = Int(match.2),
             let fraction = Int((match.3.map(String.init) ?? "").padding(toLength: 2, withPad: "0", startingAt: 0))
         else { return nil }
@@ -64,4 +64,19 @@ nonisolated extension Weight {
     func typed(locale: Locale = .current) -> String { sign(plus: "") + number(locale: locale) }
 
     private func sign(plus: String) -> String { hundredths < 0 ? "−" : plus }
+}
+
+nonisolated extension String {
+    /// "٨٢٫٥" as "82.5". Fields are filled in, and typed in, with the region's own digits, which `Int` doesn't read.
+    var latinDigits: String {
+        String(
+            String.UnicodeScalarView(
+                unicodeScalars.map { scalar in
+                    if scalar == "٫" { return "." }
+                    guard scalar.properties.numericType == .decimal, let value = scalar.properties.numericValue,
+                        let digit = Unicode.Scalar(48 + UInt32(value))
+                    else { return scalar }
+                    return digit
+                }))
+    }
 }

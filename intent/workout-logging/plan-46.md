@@ -216,3 +216,10 @@ struct LogDraft { struct Row: Identifiable { let id: Int; var weight: String; va
 **Undo:** easy until your first real log. After that, reverting the code is still safe, because the data model is the same as in #7.
 
 **Only your iPhone can prove:** one real workout in airplane mode, logs after a restart, VoiceOver as heard, and the − and + buttons with sweaty hands.
+
+## Changed after the code review
+
+- Once something was saved but couldn't be read back, the workout log refuses to save more until the app is opened again. Today still shows the old state then, so the same sets would be entered twice.
+- If an exercise without logs gets another weight type, its old starting weights are forgotten, also in today's own copy of the plan. "80 kg" on a barbell isn't 80 kg added to a pull-up, so the form starts empty (R57). R11 still holds for everything else in that copy.
+- + and − do nothing on text that isn't a number yet, such as "82,".
+- Weights and reps are read in the digits of any region, such as "٨٢٫٥", because the form fills them in that way.

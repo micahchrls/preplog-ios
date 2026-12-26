@@ -75,18 +75,23 @@ nonisolated struct LogDraft {
         rows[index].reps = text
     }
 
-    /// One tap on + or −. An empty field counts as 0, and a step to something that can't be saved does nothing.
+    /// One tap on + or −. An empty field counts as 0. With text that can't be read, or to something that can't be saved,
+    /// it does nothing.
     mutating func stepWeight(of id: Int, by step: Int) {
-        guard let row = rows.first(where: { $0.id == id }) else { return }
+        guard let row = rows.first(where: { $0.id == id }),
+            let now = row.weight.isEmpty ? 0 : amount(row.weight)
+        else { return }
         let next = Weight(
-            hundredths: (amount(row.weight) ?? 0) + step * Weight.step(for: type, unit: unit), unit: unit)
+            hundredths: now + step * Weight.step(for: type, unit: unit), unit: unit)
         guard isAllowed(next.hundredths) else { return }
         setWeight(next.number(locale: locale), of: id)
     }
 
     mutating func stepReps(of id: Int, by step: Int) {
-        guard let row = rows.first(where: { $0.id == id }) else { return }
-        setReps(String(min(max((count(row.reps) ?? 0) + step, 1), Self.mostReps)), of: id)
+        guard let row = rows.first(where: { $0.id == id }),
+            let now = row.reps.isEmpty ? 0 : wholeNumber(row.reps)
+        else { return }
+        setReps(String(min(max(min(now, Self.mostReps) + step, 1), Self.mostReps)), of: id)
     }
 
     mutating func addSet() {
@@ -159,9 +164,9 @@ nonisolated struct LogDraft {
     private static let mostReps = 999
 
     private func count(_ text: String) -> Int? {
-        guard let number = Int(text.trimmingCharacters(in: .whitespaces)), (1...Self.mostReps).contains(number) else {
-            return nil
-        }
+        guard let number = wholeNumber(text), (1...Self.mostReps).contains(number) else { return nil }
         return number
     }
+
+    private func wholeNumber(_ text: String) -> Int? { Int(text.latinDigits.trimmingCharacters(in: .whitespaces)) }
 }
